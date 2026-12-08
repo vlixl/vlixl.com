@@ -3,6 +3,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/routes.dart';
+import 'player/media_session.dart';
 import 'player/player_controller.dart';
 import 'theme/theme.dart';
 
@@ -27,6 +28,15 @@ class VlixlApp extends StatefulWidget {
 
 class _VlixlAppState extends State<VlixlApp> {
   final _player = PlayerController();
+
+  /// Lock screen and media key controls for the player.
+  late final _session = MediaSessionBridge(_player);
+
+  @override
+  void initState() {
+    super.initState();
+    _session; // Start it now, not when first read.
+  }
 
   @override
   void dispose() {

@@ -12,6 +12,7 @@ Color palette: https://coolors.co/2f5cf2-1796f7-b546e4-ff538e-ff8c28-ffb31d-ffcd
 | -------------------- | --------------------------------------------------- |
 | `/`                  | Hero, About, Work, a preview of music and writing   |
 | `/music`             | Featured track and every release                    |
+| `/music/<name>`      | One song: cover, player, about it, more music       |
 | `/writing`           | Every piece of writing, newest first                |
 | `/writing/<name>`    | One piece, on a plain page for reading              |
 
@@ -91,6 +92,12 @@ A blank line starts a new paragraph or stanza.
 - Put the `.mp3` in `assets/music/`, then add a `_single(...)` line to
   `Content.releases` with the title (matching the file name), year, two
   colors for the cover and the length in seconds.
+- Each song gets its own page at `/music/<name>` (`Dawn's Ode` →
+  `/music/dawns-ode`). Until you add a few words to the song's `_single(...)`
+  line, "About this piece" says you haven't written about it yet, and "For"
+  is hidden:
+  `summary: 'One line…', about: 'A few sentences…', instruments: 'Piano'`.
+- After adding or renaming a song, run `dart run tool/sitemap.dart`.
 - `Content.featured` picks the track shown first and on the home page.
 - Covers are two-color gradients for now. Set `coverAsset` on a release to
   use real artwork.
@@ -147,6 +154,7 @@ lib/
                         background
     home_page.dart      /
     music_page.dart     /music
+    song_page.dart      /music/<name>
     writing_page.dart   /writing
     reading_page.dart   /writing/<name>
     splash.dart         loading screen
@@ -159,13 +167,15 @@ lib/
     prose.dart          lays out a piece of writing
     nav_bar.dart        top bar, phone menu, and the Nav links
     arrow_link.dart     "ALL MUSIC →" style text links
+    share.dart          share and copy buttons (share menu on phones)
     geo_button.dart     the beveled button
     hover.dart          hover state for any widget
     reveal.dart         fade-in on scroll
     logo_mark.dart      animated logo
     track_cover.dart    gradient placeholder covers
     backdrop.dart       background shapes
-  player/               playback state, controls, the docked player
+  player/               playback state, controls, the docked player, and
+                        media_session.dart (lock screen and media keys)
 assets/
   images/               photos shown on the site
   writing/              poems, stories and essays (.md)

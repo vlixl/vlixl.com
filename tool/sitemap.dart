@@ -1,6 +1,7 @@
 // Writes web/sitemap.xml, the list of pages search engines should index.
 //
-// Run it after adding or renaming a piece of writing, before building:
+// Run it after adding or renaming a song or a piece of writing, before
+// building:
 //
 //   dart run tool/sitemap.dart
 //
@@ -15,6 +16,18 @@ const site = 'https://vlixl.com';
 
 void main() {
   final pages = ['/', '/music', '/writing'];
+
+  // Songs: the titles in `_single('Title', …)` lines of content.dart.
+  // Comment lines are skipped, so examples in them don't count.
+  final content = File('lib/data/content.dart')
+      .readAsLinesSync()
+      .where((l) => !l.trimLeft().startsWith('//'))
+      .join('\n');
+  final singles = RegExp(r"""_single\(\s*(['"])(.*?)\1""");
+  for (final m in singles.allMatches(content)) {
+    pages.add('/music/${slugify(m.group(2)!)}');
+  }
+
   final files =
       Directory('assets/writing')
           .listSync()

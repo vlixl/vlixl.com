@@ -65,7 +65,7 @@ class PageShellState extends State<PageShell> {
   /// The page's own nav link, if it has one.
   Nav? get _pageNav => switch (widget.page) {
     SitePage.home => null,
-    SitePage.music => Nav.music,
+    SitePage.music || SitePage.song => Nav.music,
     SitePage.writing || SitePage.reading => Nav.writing,
   };
 
@@ -152,8 +152,7 @@ class PageShellState extends State<PageShell> {
   }
 
   /// Opens one of the other pages, on top of the home page.
-  void open(String route) =>
-      Navigator.pushNamedAndRemoveUntil(context, route, (r) => r.isFirst);
+  void open(String route) => Routes.open(context, route);
 
   void _onNav(Nav nav) {
     switch (nav) {
@@ -162,7 +161,9 @@ class PageShellState extends State<PageShell> {
       case Nav.about || Nav.work:
         _home ? scrollTo(nav) : _backHome(nav);
       case Nav.music || Nav.writing:
-        if (nav == _pageNav && widget.page != SitePage.reading) {
+        final subpage =
+            widget.page == SitePage.reading || widget.page == SitePage.song;
+        if (nav == _pageNav && !subpage) {
           scrollToTop();
         } else {
           open(nav == Nav.music ? Routes.music : Routes.writing);

@@ -7,6 +7,7 @@ import '../widgets/arrow_link.dart';
 import '../widgets/layout.dart';
 import '../widgets/prose.dart';
 import '../widgets/reveal.dart';
+import '../widgets/share.dart';
 import 'page_shell.dart';
 
 /// One piece of writing on its own page: plain paper, a serif and a narrow
@@ -64,7 +65,7 @@ class _Work extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _back(onBack),
+        _links(work, onBack),
         const SizedBox(height: 56),
         Reveal(
           child: Column(
@@ -103,11 +104,20 @@ class _Work extends StatelessWidget {
           child: SelectionArea(child: Prose(text: work.body)),
         ),
         const SizedBox(height: 72),
-        _back(onBack),
+        _links(work, onBack),
       ],
     );
   }
 }
+
+/// "All writing" on the left, "Share" on the right.
+Widget _links(Writing work, VoidCallback onBack) => Row(
+  children: [
+    _back(onBack),
+    const Spacer(),
+    ShareButton(path: Routes.work(work.slug), title: work.title),
+  ],
+);
 
 Widget _back(VoidCallback onTap) => ArrowLink(
   label: 'All writing',

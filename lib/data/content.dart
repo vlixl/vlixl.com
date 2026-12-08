@@ -96,19 +96,36 @@ abstract final class Content {
   static const _teal = Color(0xFF12B5A6);
 
   /// [colors]: two neighboring colors for the placeholder cover gradient.
+  /// [summary], [about] and [instruments] fill the song's page; left out,
+  /// it says you haven't written about it yet. For example:
+  ///
+  ///     _single('Echo', 2025, [_teal, Palette.sky], 212,
+  ///         summary: 'A piano piece about…',
+  ///         about: 'I wrote this when…',
+  ///         instruments: 'Piano'),
   static Release _single(
     String title,
     int year,
     List<Color> colors,
-    int seconds,
-  ) => Release(
+    int seconds, {
+    String summary = '',
+    String about = '',
+    String instruments = '',
+  }) => Release(
     title: title,
     type: 'Single',
     year: year,
     colors: colors,
     duration: Duration(seconds: seconds),
     audioUrl: 'assets/music/$title.mp3',
+    summary: summary,
+    blurb: about,
+    instruments: instruments,
   );
+
+  /// The release with page address [slug], if there is one.
+  static Release? releaseAt(String slug) =>
+      releases.where((r) => r.slug == slug).firstOrNull;
 
   static const socials = <SocialLink>[
     SocialLink(

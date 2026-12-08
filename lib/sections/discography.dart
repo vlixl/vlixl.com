@@ -10,6 +10,8 @@ import '../widgets/track_cover.dart';
 import '../widgets/hover.dart';
 import '../widgets/layout.dart';
 import '../widgets/reveal.dart';
+import '../widgets/share.dart';
+import '../pages/routes.dart';
 
 /// Grid of all releases.
 class DiscographySection extends StatelessWidget {
@@ -31,7 +33,7 @@ class DiscographySection extends StatelessWidget {
               eyebrow: 'All tracks',
               title: 'Every release,\nits own color.',
               color: Palette.sky,
-              intro: 'Tap any track to listen.',
+              intro: 'Open any song for its page, or press play to listen.',
             ),
           ),
           const SizedBox(height: 56),
@@ -74,33 +76,37 @@ class _ReleaseCard extends StatelessWidget {
     final p = PlayerScope.of(context);
     final playing = p.isPlaying(r);
 
+    // The cover and title open the song's page; the play button that shows
+    // on the cover plays it.
     return Hover(
-      onTap: () => p.play(r),
       builder: (context, hover) {
         final active = hover || playing;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _CardCover(release: r, active: active, playing: playing),
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () => Routes.open(context, Routes.song(r.slug)),
+                child: _CardCover(release: r, active: active, playing: playing),
+              ),
+            ),
             const SizedBox(height: 18),
             Row(
               children: [
                 Container(width: 4, height: 38, color: r.color),
                 const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(r.title, style: AppText.heading(24)),
-                      const SizedBox(height: 2),
-                      Text(
-                        _meta(r),
-                        style: AppText.label(color: Palette.inkSoft, size: 11),
-                      ),
-                    ],
-                  ),
+                Expanded(child: _TitleLink(release: r, size: 24)),
+                if (playing) ...[
+                  const Equalizer(active: true, height: 18),
+                  const SizedBox(width: 8),
+                ],
+                ShareButton(
+                  path: Routes.song(r.slug),
+                  title: r.title,
+                  hoverColor: Palette.ink,
+                  label: false,
                 ),
-                if (playing) const Equalizer(active: true, height: 18),
               ],
             ),
           ],
@@ -191,9 +197,10 @@ class _ReleaseRow extends StatelessWidget {
     final r = release;
     final p = PlayerScope.of(context);
     final playing = p.isPlaying(r);
+    // The row opens the song's page; the play button plays it.
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => p.play(r),
+      onTap: () => Routes.open(context, Routes.song(r.slug)),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
@@ -235,11 +242,70 @@ class _ReleaseRow extends StatelessWidget {
               const Equalizer(active: true, height: 16),
               const SizedBox(width: 12),
             ],
+            ShareButton(
+              path: Routes.song(r.slug),
+              title: r.title,
+              hoverColor: Palette.ink,
+              label: false,
+            ),
+            const SizedBox(width: 8),
             PlayButton(
               playing: playing,
               size: 44,
               color: r.color,
               onTap: () => p.play(r),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A song's title (and meta line) that opens its page, with an arrow that
+/// appears on hover.
+class _TitleLink extends StatelessWidget {
+  const _TitleLink({required this.release, required this.size});
+  final Release release;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = release;
+    return Semantics(
+      link: true,
+      label: '${r.title}, song page',
+      excludeSemantics: true,
+      child: Hover(
+        onTap: () => Routes.open(context, Routes.song(r.slug)),
+        builder: (context, hover) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    r.title,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.heading(size),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 180),
+                  opacity: hover ? 1 : 0,
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 20,
+                    color: Palette.ink,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              _ReleaseCard._meta(r),
+              style: AppText.label(color: Palette.inkSoft, size: 11),
             ),
           ],
         ),

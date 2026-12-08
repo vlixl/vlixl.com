@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'slug.dart';
+
 /// One piece of music: a single track with its own cover.
 class Release {
   const Release({
@@ -9,7 +11,9 @@ class Release {
     required this.colors,
     required this.duration,
     required this.audioUrl,
+    this.summary = '',
     this.blurb = '',
+    this.instruments = '',
     this.coverAsset,
     this.links = const {},
   });
@@ -26,11 +30,23 @@ class Release {
 
   /// Asset path or URL of the audio file, e.g. 'assets/music/Echo.mp3'.
   final String audioUrl;
+
+  /// One line that sums up the piece: the heading of "About this piece" on
+  /// its page.
+  final String summary;
+
+  /// A few sentences about the piece, under [summary].
   final String blurb;
+
+  /// What it's written for, like "Piano" or "Orchestra".
+  final String instruments;
   final String? coverAsset;
 
   /// Platform name → URL (Spotify, Bandcamp, …).
   final Map<String, String> links;
+
+  /// Its page's address: `/music/<slug>`.
+  String get slug => slugify(title);
 }
 
 class SocialLink {

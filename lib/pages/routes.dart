@@ -1,15 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/content.dart';
 import '../data/writing.dart';
 import 'home_page.dart';
 import 'music_page.dart';
 import 'reading_page.dart';
+import 'song_page.dart';
 import 'splash.dart';
 import 'writing_page.dart';
 
 /// The site's pages.
-enum SitePage { home, music, writing, reading }
+enum SitePage { home, music, song, writing, reading }
 
 /// Every page's address, in one place: what each address shows and what
 /// the browser tab says.
@@ -21,12 +23,23 @@ abstract final class Routes {
   /// One piece of writing.
   static String work(String slug) => '$writing/$slug';
 
+  /// One song.
+  static String song(String slug) => '$music/$slug';
+
+  /// Opens [route] on top of the home page (so Back and the nav lead home).
+  static void open(BuildContext context, String route) =>
+      Navigator.pushNamedAndRemoveUntil(context, route, (r) => r.isFirst);
+
   /// Which page an address is, and for a piece of writing, its slug. Null
   /// for an address that isn't a page.
   static (SitePage, String?)? parse(String? name) => switch (_path(name)) {
     home => (SitePage.home, null),
     music => (SitePage.music, null),
     writing => (SitePage.writing, null),
+    final n when n.startsWith('$music/') => (
+      SitePage.song,
+      n.substring(music.length + 1),
+    ),
     final n when n.startsWith('$writing/') => (
       SitePage.reading,
       n.substring(writing.length + 1),
@@ -51,6 +64,7 @@ abstract final class Routes {
       builder: (_) => switch (page) {
         SitePage.home => const SplashGate(child: HomePage()),
         SitePage.music => const MusicPage(),
+        SitePage.song => SongPage(slug: slug!),
         SitePage.writing => const WritingPage(),
         SitePage.reading => ReadingPage(slug: slug!),
       },
@@ -81,6 +95,7 @@ class TabTitles extends NavigatorObserver {
     final title = switch (page) {
       SitePage.home => 'vlixl — Valentin Avren',
       SitePage.music => 'Music — vlixl',
+      SitePage.song => '${Content.releaseAt(slug!)?.title ?? 'Music'} — vlixl',
       SitePage.writing => 'Writing — vlixl',
       SitePage.reading => '${await _workTitle(slug!)} — vlixl',
     };

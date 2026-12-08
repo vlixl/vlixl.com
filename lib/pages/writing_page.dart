@@ -8,6 +8,7 @@ import '../widgets/hover.dart';
 import '../widgets/layout.dart';
 import '../widgets/photo_banner.dart';
 import '../widgets/reveal.dart';
+import '../widgets/share.dart';
 import 'page_shell.dart';
 
 /// Every piece of writing, newest first. Each one opens on its own page.
@@ -158,6 +159,16 @@ class _WorkRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 24),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: ShareButton(
+                  path: Routes.work(work.slug),
+                  title: work.title,
+                  hoverColor: color,
+                  label: false,
+                ),
+              ),
+              const SizedBox(width: 16),
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: AnimatedSlide(

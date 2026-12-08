@@ -12,6 +12,7 @@ import '../widgets/hover.dart';
 import '../widgets/layout.dart';
 import '../widgets/reveal.dart';
 import '../widgets/track_cover.dart';
+import '../pages/routes.dart';
 
 /// A taste of the music and writing pages on the home page: the featured
 /// track, ready to play, and the newest piece of writing.
@@ -112,7 +113,17 @@ class _MusicCard extends StatelessWidget {
           const SizedBox(height: 28),
           const Eyebrow('Featured track', color: Palette.amber),
           const SizedBox(height: 12),
-          Text(r.title, style: AppText.heading(32, color: Colors.white)),
+          Hover(
+            onTap: () => Routes.open(context, Routes.song(r.slug)),
+            builder: (context, hover) => AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              style: AppText.heading(
+                32,
+                color: hover ? Palette.pink : Colors.white,
+              ),
+              child: Text(r.title),
+            ),
+          ),
           const SizedBox(height: 6),
           Text(
             '${r.type} · ${r.year}',

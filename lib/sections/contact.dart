@@ -10,6 +10,7 @@ import '../widgets/hover.dart';
 import '../widgets/layout.dart';
 import '../widgets/logo_mark.dart';
 import '../widgets/reveal.dart';
+import '../widgets/share.dart';
 
 /// Dark closing section with contact and socials, then the footer strip.
 class ContactSection extends StatelessWidget {
@@ -46,12 +47,32 @@ class ContactSection extends StatelessWidget {
                         style: AppText.body(18, color: Colors.white70),
                       ),
                       const SizedBox(height: 32),
-                      GeoButton(
-                        label: Content.email,
-                        icon: Icons.arrow_outward_rounded,
-                        color: Palette.pink,
-                        onTap: () =>
-                            launchUrl(Uri.parse('mailto:${Content.email}')),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          GeoButton(
+                            label: Content.email,
+                            icon: Icons.arrow_outward_rounded,
+                            color: Palette.pink,
+                            onTap: () =>
+                                launchUrl(Uri.parse('mailto:${Content.email}')),
+                          ),
+                          // For visitors without a mail app set up, where
+                          // the button above does nothing.
+                          CopyAction(
+                            action: () => copyText(Content.email),
+                            builder: (context, done, onTap) => GeoButton(
+                              label: done ? 'Copied' : 'Copy',
+                              icon: done
+                                  ? Icons.check_rounded
+                                  : Icons.content_copy_rounded,
+                              color: Palette.pink,
+                              outlined: true,
+                              onTap: onTap,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

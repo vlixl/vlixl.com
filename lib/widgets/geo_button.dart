@@ -37,7 +37,9 @@ class GeoButton extends StatelessWidget {
               ? (hover && !outlined
                     ? Color.lerp(color, Palette.ink, 0.15)
                     : color)
-              : Colors.transparent,
+              // The same color at zero opacity, not Colors.transparent, so
+              // filling in on hover doesn't fade through gray.
+              : color.withValues(alpha: 0),
           shape: bevelOutlined(12, color),
         ),
         child: Row(
