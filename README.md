@@ -2,7 +2,7 @@
 
 The personal site of Valentin Avren (vlixl): computer science, machine
 learning, music and writing. Built with Flutter for the web and hosted on
-Cloudflare Pages.
+a Cloudflare Worker.
 
 Color palette: https://coolors.co/2f5cf2-1796f7-b546e4-ff538e-ff8c28-ffb31d-ffcd00
 
@@ -36,15 +36,22 @@ python3 tool/serve.py 8787       # then open http://localhost:8787
 
 ## Publish
 
-1. If you added, removed or renamed a piece of writing, update the sitemap
-   first: `dart run tool/sitemap.dart`
-2. `flutter build web --release`
-3. Upload `build/web` to Cloudflare Pages.
+Push to `main`. Cloudflare builds and deploys the site by itself in a few
+minutes (Workers & Pages → vlixl → Deployments shows each build). The
+build runs `tool/cloudflare-build.sh`, which installs Flutter, updates the
+sitemap and builds the site; `wrangler.jsonc` then deploys `build/web`.
 
-Clean addresses (`/writing` rather than `/#/writing`) work because Cloudflare
-Pages answers any address it has no file for with `index.html`. That only
-happens while there is **no `404.html`** in the site, so don't add one to
-`web/`.
+The Worker's settings (Settings → Build) should read:
+
+| Setting        | Value                             |
+| -------------- | --------------------------------- |
+| Build command  | `bash tool/cloudflare-build.sh`   |
+| Deploy command | `npx wrangler deploy`             |
+| Root directory | `/`                               |
+
+Clean addresses (`/writing` rather than `/#/writing`) load directly
+because `wrangler.jsonc` tells the Worker to answer any address it has no
+file for with `index.html`, and the app then shows the right page.
 
 ### Once, after the first deploy with these changes
 
@@ -84,8 +91,8 @@ A blank line starts a new paragraph or stanza.
   are optional.
 - Every line break is kept. `*italic*`, `**bold**` and `***both***` work, and
   a line of just `---` becomes a divider.
-- After adding, removing or renaming a piece, run
-  `dart run tool/sitemap.dart` so search engines hear about it.
+- The sitemap updates itself on every deploy. To see it locally, run
+  `dart run tool/sitemap.dart`.
 
 ### Music
 
@@ -97,7 +104,6 @@ A blank line starts a new paragraph or stanza.
   line, "About this piece" says you haven't written about it yet, and "For"
   is hidden:
   `summary: 'One line…', about: 'A few sentences…', instruments: 'Piano'`.
-- After adding or renaming a song, run `dart run tool/sitemap.dart`.
 - `Content.featured` picks the track shown first and on the home page.
 - Covers are two-color gradients for now. Set `coverAsset` on a release to
   use real artwork.
@@ -185,9 +191,11 @@ assets/
 web/
   index.html            page title, description, link preview tags
   sitemap.xml           made by tool/sitemap.dart
+wrangler.jsonc          Cloudflare Worker settings
   robots.txt, share.jpg, icons, manifest
 tool/
-  sitemap.dart          rebuilds web/sitemap.xml
+  sitemap.dart          rebuilds web/sitemap.xml (the build runs it)
+  cloudflare-build.sh   what Cloudflare runs to build the site
   serve.py              serves build/web locally, like Cloudflare
   share/                source and script for web/share.jpg
 ```

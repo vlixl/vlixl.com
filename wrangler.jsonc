@@ -1,0 +1,13 @@
+// Cloudflare Worker settings for vlixl.com. The Worker serves the built site
+// (build/web) as static files; tool/cloudflare-build.sh builds it.
+{
+  "name": "vlixl",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./build/web",
+    // An address with no file behind it, like /writing or /music/echo, gets
+    // index.html, and the app shows the right page. Missing files that
+    // aren't pages (an image, a script) still get a 404.
+    "not_found_handling": "single-page-application"
+  }
+}

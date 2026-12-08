@@ -9,8 +9,8 @@ import 'theme/theme.dart';
 
 void main() {
   // Clean addresses (vlixl.com/writing) instead of vlixl.com/#/writing.
-  // Cloudflare Pages serves the site for any address it doesn't have a file
-  // for, so these load directly too.
+  // The Cloudflare Worker answers any address it has no file for with the
+  // app (see wrangler.jsonc), so these load directly too.
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   // Always build the text layer screen readers and search engines read,

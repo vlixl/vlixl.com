@@ -1,5 +1,6 @@
-"""Local preview server for build/web that behaves like Cloudflare Pages:
-any address without a file (like /writing) gets index.html."""
+"""Local preview server for build/web that behaves like the Cloudflare
+Worker (see wrangler.jsonc): any address without a file (like /writing)
+gets index.html."""
 import http.server, os, sys
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'build', 'web')
