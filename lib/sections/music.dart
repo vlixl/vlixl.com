@@ -7,7 +7,7 @@ import '../widgets/reveal.dart';
 import 'discography.dart';
 import 'featured.dart';
 
-/// Everything about the music: a photo banner, the featured track, then every
+/// The music page's content: a photo banner, the featured track, then every
 /// release.
 class MusicSection extends StatelessWidget {
   const MusicSection({super.key});
@@ -22,17 +22,14 @@ class MusicSection extends StatelessWidget {
 class _MusicBanner extends StatelessWidget {
   const _MusicBanner();
 
-  /// Height of the nav bar that sits over the top of the banner.
-  static const _navHeight = 64.0;
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final w = size.width;
     final wide = w >= 900;
     final gutter = gutterFor(w);
-    // At least as tall as the screen below the nav bar, with the header
-    // centered in it. A taller header grows the banner instead.
+    // Opens the music page at full screen height, with the header centered
+    // in it. A taller header grows the banner instead.
     return Stack(
       children: [
         Positioned.fill(
@@ -63,7 +60,7 @@ class _MusicBanner extends StatelessWidget {
           ),
         ),
         ConstrainedBox(
-          constraints: BoxConstraints(minHeight: size.height - _navHeight),
+          constraints: BoxConstraints(minHeight: size.height),
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: gutter,

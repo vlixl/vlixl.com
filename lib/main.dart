@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/home_page.dart';
+import 'pages/music_page.dart';
 import 'pages/splash.dart';
 import 'player/player_controller.dart';
 import 'theme/theme.dart';
@@ -32,7 +33,10 @@ class _VlixlAppState extends State<VlixlApp> {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         // Add new pages here as the site grows (e.g. '/visuals', '/live').
-        routes: {'/': (_) => const SplashGate(child: HomePage())},
+        routes: {
+          '/': (_) => const SplashGate(child: HomePage()),
+          MusicPage.route: (_) => const MusicPage(),
+        },
       ),
     );
   }
