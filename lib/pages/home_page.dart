@@ -17,11 +17,11 @@ class HomePage extends StatelessWidget {
     darkTop: true,
     build: (shell) => [
       HeroSection(
-        onWork: () => shell.scrollTo('Work'),
+        onWork: () => shell.scrollTo(Nav.work),
         onMusic: () => shell.open(Routes.music),
       ),
-      KeyedSubtree(key: shell.keyFor('About'), child: const AboutSection()),
-      KeyedSubtree(key: shell.keyFor('Work'), child: const WorkSection()),
+      KeyedSubtree(key: shell.keyFor(Nav.about), child: const AboutSection()),
+      KeyedSubtree(key: shell.keyFor(Nav.work), child: const WorkSection()),
       MoreSection(
         onMusic: () => shell.open(Routes.music),
         onWriting: () => shell.open(Routes.writing),

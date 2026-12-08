@@ -84,7 +84,7 @@ class _WorkRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 800;
     final date = work.date == null ? '' : formatDate(work.date!);
-    final meta = [?work.kind, '${work.minutes} min read'].join(' · ');
+    final meta = work.meta(date: false, minutes: true);
 
     return Hover(
       onTap: onTap,
@@ -144,7 +144,7 @@ class _WorkRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      work.opening,
+                      work.preview.split('\n').first,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.body(17),

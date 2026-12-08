@@ -116,7 +116,7 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// Track title, release line and the seekable progress bar.
+/// Title, release line and the seekable progress bar.
 class _NowPlaying extends StatelessWidget {
   const _NowPlaying({required this.release});
   final Release release;
@@ -124,8 +124,6 @@ class _NowPlaying extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = PlayerScope.of(context);
-    final track = p.track!;
-    final preview = track.audioUrl == null ? ' · preview' : '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -134,7 +132,7 @@ class _NowPlaying extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                track.title,
+                release.title,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.heading(16, color: Colors.white),
               ),
@@ -144,7 +142,7 @@ class _NowPlaying extends StatelessWidget {
           ],
         ),
         Text(
-          '${release.title} · ${release.type}$preview',
+          '${release.type} · ${release.year}',
           overflow: TextOverflow.ellipsis,
           style: AppText.body(12, color: Colors.white54),
         ),

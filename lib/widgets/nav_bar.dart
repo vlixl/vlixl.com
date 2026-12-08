@@ -9,40 +9,40 @@ import 'hover.dart';
 import 'layout.dart';
 import 'logo_mark.dart';
 
-/// A link in the nav. Its [key] marks the section the link scrolls to, on
-/// pages that have one.
-class NavItem {
-  NavItem(this.label, this.color);
+/// The nav's links, in order.
+enum Nav {
+  about('About', Palette.violet),
+  work('Work', Palette.blue),
+  music('Music', Palette.pink),
+  writing('Writing', Palette.amber),
+  contact('Contact', Palette.orange);
+
+  const Nav(this.label, this.color);
   final String label;
   final Color color;
-  final key = GlobalKey();
 }
 
-/// Top bar: logo on the left, page and section links on the right (a menu button on
-/// narrow screens). White over the landing photo; once the page scrolls it
-/// frosts over and the links turn dark.
+/// Top bar: logo on the left, page and section links on the right (a menu
+/// button on narrow screens). White over a dark photo; [frosted], it frosts
+/// over and the links turn dark.
 class NavBar extends StatelessWidget {
   const NavBar({
     super.key,
-    required this.scroll,
-    required this.items,
+    required this.frosted,
     required this.onTap,
     required this.onLogo,
-    this.light = false,
     this.current,
   });
 
-  /// Label of the page being shown, which stays highlighted.
-  final String? current;
+  /// Whether the bar is frosted with dark links: once the page has
+  /// scrolled, or always on pages that open on a light background.
+  final bool frosted;
 
-  final ScrollController scroll;
-  final List<NavItem> items;
-  final ValueChanged<NavItem> onTap;
+  /// The link to keep highlighted: the page or section in view.
+  final Nav? current;
+
+  final ValueChanged<Nav> onTap;
   final VoidCallback onLogo;
-
-  /// For pages that open on a light background: the bar starts out frosted
-  /// with dark links instead of white ones.
-  final bool light;
 
   @override
   Widget build(BuildContext context) {
@@ -68,44 +68,38 @@ class NavBar extends StatelessWidget {
             onPressed: () => _openMenu(context),
           )
         else
-          for (final item in items)
+          for (final item in Nav.values)
             _NavLink(
               item: item,
               color: fg,
-              selected: item.label == current,
+              selected: item == current,
               onTap: () => onTap(item),
             ),
       ],
     );
 
-    return AnimatedBuilder(
-      animation: scroll,
-      builder: (context, _) {
-        final scrolled = light || (scroll.hasClients && scroll.offset > 40);
-        // t goes 0 → 1 as the bar frosts over. Only the white's opacity
-        // changes, so the fade never passes through gray, and the blur eases
-        // in with it instead of popping on.
-        return TweenAnimationBuilder<double>(
-          tween: Tween(end: scrolled ? 1 : 0),
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-          builder: (context, t, _) {
-            final bar = Container(
-              color: Colors.white.withValues(alpha: 0.82 * t),
-              padding: EdgeInsets.symmetric(
-                horizontal: gutterFor(w),
-                vertical: lerpDouble(24, 14, t)!,
-              ),
-              child: links(Color.lerp(Colors.white, Palette.ink, t)!),
-            );
-            if (t == 0) return bar;
-            return ClipRect(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16 * t, sigmaY: 16 * t),
-                child: bar,
-              ),
-            );
-          },
+    // t goes 0 → 1 as the bar frosts over. Only the white's opacity
+    // changes, so the fade never passes through gray, and the blur eases in
+    // with it instead of popping on.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: frosted ? 1 : 0),
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+      builder: (context, t, _) {
+        final bar = Container(
+          color: Colors.white.withValues(alpha: 0.82 * t),
+          padding: EdgeInsets.symmetric(
+            horizontal: gutterFor(w),
+            vertical: lerpDouble(24, 14, t)!,
+          ),
+          child: links(Color.lerp(Colors.white, Palette.ink, t)!),
+        );
+        if (t == 0) return bar;
+        return ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16 * t, sigmaY: 16 * t),
+            child: bar,
+          ),
         );
       },
     );
@@ -118,7 +112,6 @@ class NavBar extends StatelessWidget {
     barrierColor: Palette.ink.withValues(alpha: 0.4),
     transitionDuration: const Duration(milliseconds: 300),
     pageBuilder: (ctx, _, _) => _NavMenu(
-      items: items,
       onTap: (item) {
         Navigator.pop(ctx);
         onTap(item);
@@ -136,9 +129,8 @@ class NavBar extends StatelessWidget {
 
 /// Slide-in menu panel for narrow screens.
 class _NavMenu extends StatelessWidget {
-  const _NavMenu({required this.items, required this.onTap});
-  final List<NavItem> items;
-  final ValueChanged<NavItem> onTap;
+  const _NavMenu({required this.onTap});
+  final ValueChanged<Nav> onTap;
 
   @override
   Widget build(BuildContext context) => Align(
@@ -154,7 +146,7 @@ class _NavMenu extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final item in items)
+            for (final item in Nav.values)
               InkWell(
                 onTap: () => onTap(item),
                 child: Padding(
@@ -185,7 +177,7 @@ class _NavLink extends StatelessWidget {
     required this.onTap,
     this.selected = false,
   });
-  final NavItem item;
+  final Nav item;
 
   /// Whether this is the page being shown: stays as if hovered.
   final bool selected;

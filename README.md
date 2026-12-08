@@ -124,15 +124,17 @@ next to the `og:` tags.
 
 ```
 lib/
-  main.dart             app start, clean URLs, routes
+  main.dart             app start, clean URLs
   theme/                palette (the 7 logo colors), text styles, bevels
   data/
     content.dart        site text, projects, releases, links: edit here
     models.dart         Track, Release, SocialLink, Facet, Project
     writing.dart        reads the pieces in assets/poems
+    slug.dart           file name → address (shared with tool/sitemap.dart)
   pages/
+    routes.dart         every address: which page it shows, tab titles
     page_shell.dart     what every page shares: nav, contact, player,
-                        background, tab titles, route names
+                        background
     home_page.dart      /
     music_page.dart     /music
     writing_page.dart   /writing
@@ -145,7 +147,8 @@ lib/
     layout.dart         Section, SectionHeader, GridWrap, gutters
     photo_banner.dart   full-screen photo that opens Music and Writing
     prose.dart          lays out a piece of writing
-    nav_bar.dart        top bar and phone menu
+    nav_bar.dart        top bar, phone menu, and the Nav links
+    arrow_link.dart     "ALL MUSIC →" style text links
     geo_button.dart     the beveled button
     hover.dart          hover state for any widget
     reveal.dart         fade-in on scroll
@@ -163,6 +166,6 @@ tool/
   share/                source and script for web/share.jpg
 ```
 
-To add a page: make it in `lib/pages/` around a `PageShell`, add its address
-to `Routes` in `page_shell.dart`, register it in `main.dart`, and add it to
-`tool/sitemap.dart`.
+To add a page: make it in `lib/pages/` around a `PageShell`, then add it to
+`SitePage` and `Routes` in `routes.dart` (its address, the page it builds and
+its tab title), and to `tool/sitemap.dart`.

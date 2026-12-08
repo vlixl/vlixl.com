@@ -6,6 +6,7 @@ import '../player/controls.dart';
 import '../player/player_controller.dart';
 import '../theme/palette.dart';
 import '../theme/theme.dart';
+import '../widgets/arrow_link.dart';
 import '../widgets/brand.dart';
 import '../widgets/hover.dart';
 import '../widgets/layout.dart';
@@ -82,7 +83,7 @@ class _MusicCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = Content.featured;
     final p = PlayerScope.of(context);
-    final playing = p.isCurrent(r) && p.playing;
+    final playing = p.isPlaying(r);
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: ShapeDecoration(color: Palette.ink, shape: bevel(24)),
@@ -119,7 +120,7 @@ class _MusicCard extends StatelessWidget {
           ),
           const Spacer(),
           const SizedBox(height: 28),
-          _ArrowLink(
+          ArrowLink(
             label: 'All music',
             color: Colors.white,
             hoverColor: Palette.pink,
@@ -149,10 +150,7 @@ class _WritingCard extends StatelessWidget {
       builder: (context, snap) {
         final latest = snap.data?.firstOrNull;
         if (latest == null) return const SizedBox(height: 280);
-        final meta = [
-          ?latest.kind,
-          if (latest.date != null) formatDate(latest.date!),
-        ].join(' · ');
+        final meta = latest.meta();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -184,13 +182,13 @@ class _WritingCard extends StatelessWidget {
               spacing: 32,
               runSpacing: 12,
               children: [
-                _ArrowLink(
+                ArrowLink(
                   label: 'Read it',
                   color: Palette.ink,
                   hoverColor: Palette.orange,
                   onTap: () => onRead(latest.slug),
                 ),
-                _ArrowLink(
+                ArrowLink(
                   label: 'All writing',
                   color: Palette.ink,
                   hoverColor: Palette.orange,
@@ -202,39 +200,5 @@ class _WritingCard extends StatelessWidget {
         );
       },
     ),
-  );
-}
-
-/// Uppercase text link with an arrow that nudges right on hover.
-class _ArrowLink extends StatelessWidget {
-  const _ArrowLink({
-    required this.label,
-    required this.color,
-    required this.hoverColor,
-    required this.onTap,
-  });
-  final String label;
-  final Color color;
-  final Color hoverColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Hover(
-    onTap: onTap,
-    builder: (context, hover) {
-      final c = hover ? hoverColor : color;
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label.toUpperCase(), style: AppText.label(color: c, size: 12)),
-          const SizedBox(width: 10),
-          AnimatedSlide(
-            duration: const Duration(milliseconds: 200),
-            offset: Offset(hover ? 0.3 : 0, 0),
-            child: Icon(Icons.arrow_forward_rounded, size: 18, color: c),
-          ),
-        ],
-      );
-    },
   );
 }

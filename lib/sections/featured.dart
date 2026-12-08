@@ -13,7 +13,7 @@ import '../widgets/hover.dart';
 import '../widgets/layout.dart';
 import '../widgets/reveal.dart';
 
-/// The featured release, with its full tracklist.
+/// The featured release, big, with its play row.
 class FeaturedSection extends StatelessWidget {
   const FeaturedSection({super.key});
 
@@ -24,7 +24,7 @@ class FeaturedSection extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= 900;
 
     final cover = Reveal(
-      child: _BigCover(release: r, playing: p.isCurrent(r) && p.playing),
+      child: _BigCover(release: r, playing: p.isPlaying(r)),
     );
 
     final details = Reveal(
@@ -40,8 +40,7 @@ class FeaturedSection extends StatelessWidget {
             Text(r.blurb, style: AppText.body(17)),
           ],
           const SizedBox(height: 28),
-          for (var i = 0; i < r.tracks.length; i++)
-            _TrackRow(release: r, index: i),
+          _TrackRow(release: r),
           const SizedBox(height: 28),
           Wrap(
             spacing: 10,
@@ -115,27 +114,26 @@ class _BigCover extends StatelessWidget {
   );
 }
 
+/// The track as a row: play state, title and length.
 class _TrackRow extends StatelessWidget {
-  const _TrackRow({required this.release, required this.index});
+  const _TrackRow({required this.release});
   final Release release;
-  final int index;
 
   @override
   Widget build(BuildContext context) {
     final p = PlayerScope.of(context);
-    final t = release.tracks[index];
-    final current = p.isCurrent(release, index);
-    final color = Palette.at(index + 2);
+    final current = p.isCurrent(release);
+    final color = release.color;
 
     return Hover(
-      onTap: () => p.play(release, index),
+      onTap: () => p.play(release),
       builder: (context, hover) => AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: ShapeDecoration(
-          color: current
-              ? Palette.wash(color, 0.18)
-              : (hover ? Palette.wash(color, 0.08) : Colors.transparent),
+          // Only the opacity of the same color changes, so the fade never
+          // passes through gray the way fading from Colors.transparent does.
+          color: color.withValues(alpha: current ? 0.16 : (hover ? 0.07 : 0)),
           shape: bevel(10),
         ),
         child: Row(
@@ -144,14 +142,11 @@ class _TrackRow extends StatelessWidget {
               width: 36,
               child: current
                   ? Equalizer(active: p.playing, height: 16, bars: 4)
-                  : Text(
-                      (index + 1).toString().padLeft(2, '0'),
-                      style: AppText.label(color: color),
-                    ),
+                  : Icon(Icons.play_arrow_rounded, color: color, size: 20),
             ),
-            Expanded(child: Text(t.title, style: AppText.heading(18))),
+            Expanded(child: Text(release.title, style: AppText.heading(18))),
             Text(
-              formatDuration(t.duration),
+              formatDuration(release.duration),
               style: AppText.label(color: Palette.inkSoft, size: 12),
             ),
           ],

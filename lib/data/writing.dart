@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import 'slug.dart';
+
 /// Folder the literary works live in. Every `.md` file in it shows up on the
 /// writing page.
 const writingFolder = 'assets/poems/';
@@ -44,15 +46,6 @@ class Writing {
     return (words.length / 200).ceil().clamp(1, 999);
   }
 
-  /// The first line of text, without formatting marks, for previews.
-  String get opening {
-    final line = body
-        .split('\n')
-        .map((l) => l.trim())
-        .firstWhere((l) => l.isNotEmpty && l != '---', orElse: () => '');
-    return line.replaceAll('*', '');
-  }
-
   /// The first paragraph or stanza, without formatting marks, for previews.
   String get preview => body
       .split(RegExp(r'\n\s*\n'))
@@ -61,6 +54,14 @@ class Writing {
       .map((l) => l.trim())
       .join('\n')
       .replaceAll('*', '');
+
+  /// The facts line: kind, date and, with [minutes], reading time. For
+  /// example "Poem · 21 November 2026 · 1 min read".
+  String meta({bool date = true, bool minutes = false}) => [
+    ?kind,
+    if (date && this.date != null) formatDate(this.date!),
+    if (minutes) '${this.minutes} min read',
+  ].join(' · ');
 
   static Future<List<Writing>>? _all;
 
@@ -100,19 +101,13 @@ class Writing {
     final title = header['title'] ?? file.replaceAll('.md', '');
     return Writing(
       title: title,
-      slug: _slug(file.replaceAll('.md', '')),
+      slug: slugify(file.replaceAll('.md', '')),
       body: body.trim(),
       date: DateTime.tryParse(header['date'] ?? ''),
       kind: header['kind'],
       note: header['note'],
     );
   }
-
-  static String _slug(String s) => s
-      .toLowerCase()
-      .replaceAll(RegExp(r"['’]"), '')
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'^-|-$'), '');
 }
 
 const _months = [

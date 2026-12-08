@@ -4,10 +4,12 @@
 //
 //   dart run tool/sitemap.dart
 //
-// Each piece's address comes from its file name, the same way the site
-// works it out (lib/data/writing.dart).
+// Each piece's address comes from its file name, using the same rule as
+// the site (lib/data/slug.dart).
 
 import 'dart:io';
+
+import 'package:vlixl/data/slug.dart';
 
 const site = 'https://vlixl.com';
 
@@ -22,7 +24,7 @@ void main() {
         ..sort((a, b) => a.path.compareTo(b.path));
   for (final f in files) {
     final name = f.uri.pathSegments.last.replaceAll('.md', '');
-    pages.add('/writing/${slug(Uri.decodeComponent(name))}');
+    pages.add('/writing/${slugify(Uri.decodeComponent(name))}');
   }
 
   final xml = StringBuffer()
@@ -35,10 +37,3 @@ void main() {
   File('web/sitemap.xml').writeAsStringSync(xml.toString());
   stdout.writeln('Wrote web/sitemap.xml with ${pages.length} pages.');
 }
-
-/// Must match `Writing._slug` in lib/data/writing.dart.
-String slug(String s) => s
-    .toLowerCase()
-    .replaceAll(RegExp(r"['’]"), '')
-    .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-    .replaceAll(RegExp(r'^-|-$'), '');

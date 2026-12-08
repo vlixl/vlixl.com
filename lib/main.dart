@@ -2,12 +2,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'pages/home_page.dart';
-import 'pages/music_page.dart';
-import 'pages/page_shell.dart';
-import 'pages/reading_page.dart';
-import 'pages/writing_page.dart';
-import 'pages/splash.dart';
+import 'pages/routes.dart';
 import 'player/player_controller.dart';
 import 'theme/theme.dart';
 
@@ -48,21 +43,7 @@ class _VlixlAppState extends State<VlixlApp> {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         navigatorObservers: [TabTitles()],
-        routes: {
-          Routes.home: (_) => const SplashGate(child: HomePage()),
-          Routes.music: (_) => const MusicPage(),
-          Routes.writing: (_) => const WritingPage(),
-        },
-        // One piece of writing: /writing/<slug>.
-        onGenerateRoute: (settings) {
-          final name = settings.name ?? '';
-          if (!name.startsWith('${Routes.writing}/')) return null;
-          return MaterialPageRoute(
-            settings: settings,
-            builder: (_) =>
-                ReadingPage(slug: name.substring(Routes.writing.length + 1)),
-          );
-        },
+        onGenerateRoute: Routes.generate,
       ),
     );
   }

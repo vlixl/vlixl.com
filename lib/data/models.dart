@@ -1,23 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-class Track {
-  const Track({required this.title, required this.duration, this.audioUrl});
-
-  final String title;
-  final Duration duration;
-
-  /// URL or asset path of the audio file, e.g. 'assets/music/prism.mp3'.
-  /// When null the player runs in preview mode (animated, no sound).
-  final String? audioUrl;
-}
-
+/// One piece of music: a single track with its own cover.
 class Release {
   const Release({
     required this.title,
     required this.type,
     required this.year,
     required this.colors,
-    required this.tracks,
+    required this.duration,
+    required this.audioUrl,
     this.blurb = '',
     this.coverAsset,
     this.links = const {},
@@ -31,7 +22,10 @@ class Release {
   /// [coverAsset] is null). The first is also the release's accent color.
   final List<Color> colors;
   Color get color => colors.first;
-  final List<Track> tracks;
+  final Duration duration;
+
+  /// Asset path or URL of the audio file, e.g. 'assets/music/Echo.mp3'.
+  final String audioUrl;
   final String blurb;
   final String? coverAsset;
 

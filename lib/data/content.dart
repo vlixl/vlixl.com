@@ -107,13 +107,8 @@ abstract final class Content {
     type: 'Single',
     year: year,
     colors: colors,
-    tracks: [
-      Track(
-        title: title,
-        duration: Duration(seconds: seconds),
-        audioUrl: 'assets/music/$title.mp3',
-      ),
-    ],
+    duration: Duration(seconds: seconds),
+    audioUrl: 'assets/music/$title.mp3',
   );
 
   static const socials = <SocialLink>[

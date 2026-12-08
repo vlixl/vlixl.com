@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/writing.dart';
 import '../theme/palette.dart';
 import '../theme/theme.dart';
-import '../widgets/hover.dart';
+import '../widgets/arrow_link.dart';
 import '../widgets/layout.dart';
 import '../widgets/prose.dart';
 import '../widgets/reveal.dart';
@@ -59,16 +59,12 @@ class _Work extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
-    final meta = [
-      work.kind ?? 'Writing',
-      if (work.date != null) formatDate(work.date!),
-      '${work.minutes} min read',
-    ].join('  ·  ');
+    final meta = work.meta(minutes: true);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _BackLink(onTap: onBack),
+        _back(onBack),
         const SizedBox(height: 56),
         Reveal(
           child: Column(
@@ -107,36 +103,19 @@ class _Work extends StatelessWidget {
           child: SelectionArea(child: Prose(text: work.body)),
         ),
         const SizedBox(height: 72),
-        _BackLink(onTap: onBack),
+        _back(onBack),
       ],
     );
   }
 }
 
-class _BackLink extends StatelessWidget {
-  const _BackLink({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Hover(
-    onTap: onTap,
-    builder: (context, hover) {
-      final color = hover ? Palette.orange : Palette.inkSoft;
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedSlide(
-            duration: const Duration(milliseconds: 200),
-            offset: Offset(hover ? -0.25 : 0, 0),
-            child: Icon(Icons.arrow_back_rounded, size: 18, color: color),
-          ),
-          const SizedBox(width: 10),
-          Text('ALL WRITING', style: AppText.label(color: color, size: 12)),
-        ],
-      );
-    },
-  );
-}
+Widget _back(VoidCallback onTap) => ArrowLink(
+  label: 'All writing',
+  back: true,
+  color: Palette.inkSoft,
+  hoverColor: Palette.orange,
+  onTap: onTap,
+);
 
 class _Missing extends StatelessWidget {
   const _Missing({required this.onBack});
@@ -146,7 +125,7 @@ class _Missing extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _BackLink(onTap: onBack),
+      _back(onBack),
       const SizedBox(height: 48),
       Text("This piece isn't here.", style: AppText.display(48)),
     ],

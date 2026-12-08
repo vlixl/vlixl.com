@@ -72,7 +72,7 @@ class _ReleaseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = release;
     final p = PlayerScope.of(context);
-    final playing = p.isCurrent(r) && p.playing;
+    final playing = p.isPlaying(r);
 
     return Hover(
       onTap: () => p.play(r),
@@ -109,11 +109,8 @@ class _ReleaseCard extends StatelessWidget {
     );
   }
 
-  static String _meta(Release r) {
-    final n = r.tracks.length;
-    return '${r.type.toUpperCase()} · ${r.year} · $n '
-        '${n == 1 ? 'TRACK' : 'TRACKS'}';
-  }
+  static String _meta(Release r) =>
+      '${r.type} · ${r.year} · ${formatDuration(r.duration)}'.toUpperCase();
 }
 
 /// The cover square. When [active] (hovered or playing) it lifts with a
@@ -193,7 +190,7 @@ class _ReleaseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = release;
     final p = PlayerScope.of(context);
-    final playing = p.isCurrent(r) && p.playing;
+    final playing = p.isPlaying(r);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => p.play(r),
@@ -228,8 +225,7 @@ class _ReleaseRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${r.type.toUpperCase()} · ${r.year} · '
-                    '${formatDuration(r.tracks.first.duration)}',
+                    _ReleaseCard._meta(r),
                     style: AppText.label(color: Palette.inkSoft, size: 10),
                   ),
                 ],

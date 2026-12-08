@@ -1,67 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter/services.dart';
-
-import '../data/writing.dart';
 import '../player/player_bar.dart';
 import '../sections/contact.dart';
-import '../theme/palette.dart';
 import '../widgets/backdrop.dart';
 import '../widgets/nav_bar.dart';
+import 'routes.dart';
 
-/// The site's pages, for the nav to know where it is.
-enum SitePage { home, music, writing, reading }
-
-/// Route names.
-abstract final class Routes {
-  static const home = '/';
-  static const music = '/music';
-  static const writing = '/writing';
-
-  /// One piece of writing.
-  static String work(String slug) => '/writing/$slug';
-}
-
-/// Names the browser tab after whichever page is on top.
-class TabTitles extends NavigatorObserver {
-  static const _site = 'vlixl — Valentin Avren';
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _show(route);
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _show(previousRoute);
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _show(previousRoute);
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
-      _show(newRoute);
-
-  Future<void> _show(Route<dynamic>? route) async {
-    final name = route?.settings.name ?? Routes.home;
-    var title = _site;
-    if (name == Routes.music) {
-      title = 'Music — vlixl';
-    } else if (name == Routes.writing) {
-      title = 'Writing — vlixl';
-    } else if (name.startsWith('${Routes.writing}/')) {
-      final slug = name.substring(Routes.writing.length + 1);
-      final works = await Writing.all();
-      final work = works.where((w) => w.slug == slug).firstOrNull;
-      title = '${work?.title ?? 'Writing'} — vlixl';
-      // Another page may have come on top while the list loaded.
-      if (route?.isCurrent == false) return;
-    }
-    await SystemChrome.setApplicationSwitcherDescription(
-      ApplicationSwitcherDescription(label: title),
-    );
-  }
-}
+export '../widgets/nav_bar.dart' show Nav;
+export 'routes.dart' show Routes, SitePage;
 
 /// What every page shares: the shape backdrop, the nav bar on top, the
 /// contact section at the bottom and the player docked over it all.
@@ -76,14 +22,14 @@ class PageShell extends StatefulWidget {
     this.backdrop = true,
   });
 
-  /// Whether to draw the colored shapes behind the page. Off for reading.
-  final bool backdrop;
-
   /// Which page this is.
   final SitePage page;
 
   /// Whether the page opens on a dark photo, so the nav starts out white.
   final bool darkTop;
+
+  /// Whether to draw the colored shapes behind the page. Off for reading.
+  final bool backdrop;
 
   final List<Widget> Function(PageShellState shell) build;
 
@@ -97,25 +43,31 @@ class PageShellState extends State<PageShell> {
   /// Height of the frosted nav bar, so a section's top isn't hidden under it.
   static const _navHeight = 64.0;
 
-  /// Set before going back to the home page, which then scrolls there.
-  static final _pending = ValueNotifier<String?>(null);
+  /// Set before going back to the home page, which then scrolls to [to]
+  /// there (or to the top, when [to] is null).
+  static final _pending = ValueNotifier<({Nav? to})?>(null);
 
   final scroll = ScrollController();
 
-  late final _items = [
-    NavItem('About', Palette.violet),
-    NavItem('Work', Palette.blue),
-    NavItem('Music', Palette.pink),
-    NavItem('Writing', Palette.amber),
-    NavItem('Contact', Palette.orange),
-  ];
+  /// Ticks when the page's length changes (say, once the writing loads), so
+  /// the highlighted nav link is worked out again without a scroll.
+  final _resized = ValueNotifier(0);
 
-  NavItem _item(String label) => _items.firstWhere((i) => i.label == label);
+  /// Marks the sections the nav scrolls to: About and Work on the home
+  /// page, Contact on every page.
+  final _keys = {for (final n in Nav.values) n: GlobalKey()};
 
-  /// Key to put on the section the [label] nav link scrolls to.
-  GlobalKey keyFor(String label) => _item(label).key;
+  /// Key to put on the section [nav] scrolls to.
+  GlobalKey keyFor(Nav nav) => _keys[nav]!;
 
   bool get _home => widget.page == SitePage.home;
+
+  /// The page's own nav link, if it has one.
+  Nav? get _pageNav => switch (widget.page) {
+    SitePage.home => null,
+    SitePage.music => Nav.music,
+    SitePage.writing || SitePage.reading => Nav.writing,
+  };
 
   @override
   void initState() {
@@ -132,34 +84,36 @@ class PageShellState extends State<PageShell> {
   void dispose() {
     _pending.removeListener(_onPending);
     scroll.dispose();
+    _resized.dispose();
     super.dispose();
   }
 
   Future<void> _onPending() async {
-    final label = _pending.value;
-    if (label == null) return;
+    final pending = _pending.value;
+    if (pending == null) return;
     _pending.value = null;
-    // Let the page on top finish leaving first. If the site was opened
-    // straight onto another page, the home page may still be behind its
-    // loading screen, so wait for the section to exist.
+    // Let the page on top finish leaving first.
     await Future<void>.delayed(const Duration(milliseconds: 350));
-    if (label == 'top') {
+    final to = pending.to;
+    if (to == null) {
       if (mounted) scrollToTop();
       return;
     }
+    // If the site was opened straight onto another page, the home page may
+    // still be behind its loading screen, so wait for the section to exist.
     for (var i = 0; i < 30 && mounted; i++) {
-      if (keyFor(label).currentContext != null) {
+      if (keyFor(to).currentContext != null) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
-        if (mounted) scrollTo(label);
+        if (mounted) scrollTo(to);
         return;
       }
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
   }
 
-  /// Scrolls so the section for [label] sits just under the nav bar.
-  void scrollTo(String label) {
-    final box = keyFor(label).currentContext?.findRenderObject() as RenderBox?;
+  /// Scrolls so the section for [nav] sits just under the nav bar.
+  void scrollTo(Nav nav) {
+    final box = keyFor(nav).currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !scroll.hasClients) return;
     final top = box.localToGlobal(Offset.zero).dy + scroll.offset;
     scroll.animateTo(
@@ -172,9 +126,28 @@ class PageShellState extends State<PageShell> {
   void scrollToTop() =>
       scroll.animateTo(0, duration: _scrollTime, curve: Curves.easeInOutCubic);
 
-  /// Goes back to the home page, then scrolls to [label] there.
-  void _backHome(String label) {
-    _pending.value = label;
+  /// The nav link to highlight: the section in view, or else this page.
+  Nav? _current() {
+    // A section counts as in view once its top passes 40% down the screen.
+    final line = MediaQuery.sizeOf(context).height * 0.4;
+    bool reached(Nav nav) {
+      final box = keyFor(nav).currentContext?.findRenderObject();
+      return box is RenderBox &&
+          box.attached &&
+          box.localToGlobal(Offset.zero).dy <= line;
+    }
+
+    if (reached(Nav.contact)) return Nav.contact;
+    if (_home) {
+      if (reached(Nav.work)) return Nav.work;
+      if (reached(Nav.about)) return Nav.about;
+    }
+    return _pageNav;
+  }
+
+  /// Goes back to the home page, then scrolls to [to] there.
+  void _backHome(Nav? to) {
+    _pending.value = (to: to);
     Navigator.popUntil(context, (r) => r.isFirst);
   }
 
@@ -182,16 +155,18 @@ class PageShellState extends State<PageShell> {
   void open(String route) =>
       Navigator.pushNamedAndRemoveUntil(context, route, (r) => r.isFirst);
 
-  void _onNav(NavItem item) {
-    switch (item.label) {
-      case 'Contact':
-        scrollTo('Contact');
-      case 'About' || 'Work':
-        _home ? scrollTo(item.label) : _backHome(item.label);
-      case 'Music':
-        widget.page == SitePage.music ? scrollToTop() : open(Routes.music);
-      case 'Writing':
-        widget.page == SitePage.writing ? scrollToTop() : open(Routes.writing);
+  void _onNav(Nav nav) {
+    switch (nav) {
+      case Nav.contact:
+        scrollTo(nav);
+      case Nav.about || Nav.work:
+        _home ? scrollTo(nav) : _backHome(nav);
+      case Nav.music || Nav.writing:
+        if (nav == _pageNav && widget.page != SitePage.reading) {
+          scrollToTop();
+        } else {
+          open(nav == Nav.music ? Routes.music : Routes.writing);
+        }
     }
   }
 
@@ -200,33 +175,39 @@ class PageShellState extends State<PageShell> {
     body: Stack(
       children: [
         if (widget.backdrop) Positioned.fill(child: Backdrop(scroll: scroll)),
-        SingleChildScrollView(
-          controller: scroll,
-          child: Column(
-            children: [
-              ...widget.build(this),
-              KeyedSubtree(
-                key: keyFor('Contact'),
-                child: const ContactSection(),
-              ),
-            ],
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (_) {
+            _resized.value++;
+            return false;
+          },
+          child: SingleChildScrollView(
+            controller: scroll,
+            child: Column(
+              children: [
+                ...widget.build(this),
+                KeyedSubtree(
+                  key: keyFor(Nav.contact),
+                  child: const ContactSection(),
+                ),
+              ],
+            ),
           ),
         ),
         Positioned(
           top: 0,
           left: 0,
           right: 0,
-          child: NavBar(
-            scroll: scroll,
-            items: _items,
-            onTap: _onNav,
-            onLogo: () => _home ? scrollToTop() : _backHome('top'),
-            light: !widget.darkTop,
-            current: switch (widget.page) {
-              SitePage.home => null,
-              SitePage.music => 'Music',
-              SitePage.writing || SitePage.reading => 'Writing',
-            },
+          // The one place that follows scrolling for the nav: whether it's
+          // frosted, and which link is highlighted.
+          child: ListenableBuilder(
+            listenable: Listenable.merge([scroll, _resized]),
+            builder: (context, _) => NavBar(
+              frosted:
+                  !widget.darkTop || (scroll.hasClients && scroll.offset > 40),
+              current: _current(),
+              onTap: _onNav,
+              onLogo: () => _home ? scrollToTop() : _backHome(null),
+            ),
           ),
         ),
         const Positioned(
