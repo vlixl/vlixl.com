@@ -7,25 +7,45 @@ import '../widgets/track_cover.dart';
 import 'controls.dart';
 import 'player_controller.dart';
 
-/// Sticky mini-player at the bottom of the screen. Hidden until something plays.
-class PlayerBar extends StatelessWidget {
+/// Sticky mini-player at the bottom of the screen. Hidden until something
+/// plays, and again after it's closed.
+class PlayerBar extends StatefulWidget {
   const PlayerBar({super.key});
+
+  @override
+  State<PlayerBar> createState() => _PlayerBarState();
+}
+
+class _PlayerBarState extends State<PlayerBar> {
+  /// The last release shown, kept so the bar still has content while it
+  /// slides away after being closed.
+  Release? _shown;
 
   @override
   Widget build(BuildContext context) {
     final r = PlayerScope.of(context).release;
-    return AnimatedSlide(
-      offset: r == null ? const Offset(0, 1.2) : Offset.zero,
-      duration: const Duration(milliseconds: 450),
-      curve: Curves.easeOutCubic,
-      child: r == null ? const SizedBox(height: 88) : _Bar(release: r),
+    if (r != null) _shown = r;
+    final shown = _shown;
+    return IgnorePointer(
+      ignoring: r == null,
+      child: AnimatedSlide(
+        offset: r == null ? const Offset(0, 1.2) : Offset.zero,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeOutCubic,
+        child: shown == null
+            ? const SizedBox(height: 88)
+            : _Bar(release: shown, open: r != null),
+      ),
     );
   }
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.release});
+  const _Bar({required this.release, required this.open});
   final Release release;
+
+  /// False while the bar slides away after being closed.
+  final bool open;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +56,7 @@ class _Bar extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.all(narrow ? 10 : 20),
-      padding: const EdgeInsets.fromLTRB(12, 12, 20, 12),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       constraints: const BoxConstraints(maxWidth: 900),
       decoration: ShapeDecoration(
         color: Palette.ink,
@@ -59,7 +79,9 @@ class _Bar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 14),
-          Expanded(child: _NowPlaying(release: r)),
+          Expanded(
+            child: open ? _NowPlaying(release: r) : const SizedBox.shrink(),
+          ),
           if (!narrow) ...[
             const SizedBox(width: 16),
             Text(
@@ -82,6 +104,11 @@ class _Bar extends StatelessWidget {
           IconButton(
             onPressed: p.next,
             icon: const Icon(Icons.skip_next_rounded, color: white),
+          ),
+          IconButton(
+            onPressed: p.close,
+            tooltip: 'Close player',
+            icon: const Icon(Icons.close_rounded, color: Colors.white54),
           ),
         ],
       ),

@@ -86,6 +86,18 @@ class PlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Stops playback and hides the player bar.
+  Future<void> close() async {
+    _sim?.cancel();
+    _playing = false;
+    _release = null;
+    _index = 0;
+    _position = Duration.zero;
+    _duration = Duration.zero;
+    notifyListeners();
+    await _audio.stop();
+  }
+
   Future<void> _start() async {
     _sim?.cancel();
     await _audio.stop();

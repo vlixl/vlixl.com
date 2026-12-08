@@ -20,7 +20,7 @@ class AboutSection extends StatelessWidget {
         children: [
           const SectionHeader(
             eyebrow: 'About',
-            title: 'One name,\nmany shapes.',
+            title: 'The person\nbehind vlixl',
             color: Palette.violet,
           ),
           const SizedBox(height: 28),

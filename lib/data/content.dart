@@ -25,17 +25,20 @@ abstract final class Content {
 
   // TODO(vlixl): edit these in your own words.
   static const heroIntro =
-      "I'm a computer science student working toward becoming a machine "
-      'learning scientist. vlixl is the name I put on everything I make: '
-      'software, research, and music for piano and orchestra.';
+      "Hi, I'm Valentin Avren! I study computer science, "
+      'enjoy exploring mathematics and machine learning, '
+      'and occasionally write music. Welcome to my little '
+      'corner of the internet.';
 
   static const bio = [
-    "I'm Valentin Avren, a computer science student working toward a career "
-        'as a machine learning scientist.',
-    'I also compose for piano and orchestra. Code and composition are closer '
-        'than they look: both are about finding structure and shaping it into '
-        'something that works.',
-    "vlixl is the name I put on all of it, and it'll grow as I do.",
+    "I'm a computer science student at Universitas Indonesia. "
+        "I'm fascinated by how machines learn, and I'd love to "
+        'eventually make a career out of researching it.',
+    'When I step away from my code, I like composing music '
+        'for piano and orchestra. I enjoy experimenting with '
+        'melodies, harmonies, and whatever sounds interesting to me.',
+    'vlixl is my own little space to share what I make, '
+        "what I learn, and whatever I'm curious about next.",
   ];
 
   /// The sides of what you do, shown as cards in the about section.
@@ -60,20 +63,18 @@ abstract final class Content {
     ),
   ];
 
-  static const email = 'hello@vlixl.com'; // TODO(vlixl): real contact address
+  static const email =
+      'vlixl.tech@gmail.com'; // TODO(vlixl): real contact address
 
-  // Newest first. TODO(vlixl): order and years were guessed from the file
-  // dates; fix them if they're off, and group tracks into EPs/albums if any
-  // belong together.
   static final releases = <Release>[
     _single('Dear Valentin', 2026, [Palette.pink, Palette.orange], 200),
-    _single('Echo', 2026, [_teal, Palette.sky], 212),
+    _single('Echo', 2025, [_teal, Palette.sky], 212),
     _single('The Last Listener', 2026, [_green, Palette.yellow], 168),
     _single('Arunika', 2026, [Palette.orange, Palette.amber], 216),
     _single('Eternal Twilight', 2026, [Palette.blue, Palette.violet], 178),
     _single('Revived by the Light', 2026, [Palette.violet, Palette.pink], 205),
     _single('Reverie', 2025, [Palette.amber, Palette.yellow], 185),
-    _single("Dawn's Ode", 2026, [Palette.sky, Palette.pink], 95),
+    _single("Dawn's Ode", 2024, [Palette.sky, Palette.pink], 95),
     _single('Grow Again', 2026, [_teal, _green], 103),
   ];
 
@@ -107,7 +108,6 @@ abstract final class Content {
     ],
   );
 
-  // TODO(vlixl): real profile URLs (only GitHub is real so far).
   static const socials = <SocialLink>[
     SocialLink(
       'GitHub',
@@ -117,25 +117,13 @@ abstract final class Content {
     ),
     SocialLink(
       'LinkedIn',
-      'https://linkedin.com',
+      'https://www.linkedin.com/in/vlixl',
       Icons.work_outline_rounded,
       Palette.sky,
     ),
     SocialLink(
-      'Spotify',
-      'https://open.spotify.com',
-      Icons.graphic_eq,
-      Palette.violet,
-    ),
-    SocialLink(
-      'YouTube',
-      'https://youtube.com',
-      Icons.play_arrow_rounded,
-      Palette.pink,
-    ),
-    SocialLink(
       'Instagram',
-      'https://instagram.com',
+      'https://www.instagram.com/vlixl.tech',
       Icons.camera_alt_outlined,
       Palette.orange,
     ),

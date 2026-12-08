@@ -22,17 +22,21 @@ class MusicSection extends StatelessWidget {
 class _MusicBanner extends StatelessWidget {
   const _MusicBanner();
 
+  /// Height of the nav bar that sits over the top of the banner.
+  static const _navHeight = 64.0;
+
   @override
   Widget build(BuildContext context) {
-    final w = MediaQuery.sizeOf(context).width;
+    final size = MediaQuery.sizeOf(context);
+    final w = size.width;
     final wide = w >= 900;
     final gutter = gutterFor(w);
-    return SizedBox(
-      height: wide ? 520 : 460,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(
+    // At least as tall as the screen below the nav bar, with the header
+    // centered in it. A taller header grows the banner instead.
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ColoredBox(
             color: Palette.ink,
             child: Image.asset(
               Content.musicPhoto,
@@ -41,7 +45,9 @@ class _MusicBanner extends StatelessWidget {
               semanticLabel: 'A wooden upright piano behind leaves',
             ),
           ),
-          DecoratedBox(
+        ),
+        Positioned.fill(
+          child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: wide ? Alignment.centerLeft : Alignment.bottomCenter,
@@ -55,11 +61,17 @@ class _MusicBanner extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(gutter, 48, gutter, 56),
+        ),
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: size.height - _navHeight),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: gutter,
+              vertical: wide ? 120 : 72,
+            ),
             child: const ContentWidth(
               child: Align(
-                alignment: Alignment.bottomLeft,
+                alignment: Alignment.centerLeft,
                 child: Reveal(
                   child: SectionHeader(
                     eyebrow: 'Music',
@@ -74,8 +86,8 @@ class _MusicBanner extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

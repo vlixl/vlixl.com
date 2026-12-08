@@ -14,6 +14,10 @@ import '../widgets/reveal.dart';
 /// side on wide screens and the whole screen on narrow ones.
 class HeroSection extends StatelessWidget {
   const HeroSection({super.key, required this.onWork, required this.onMusic});
+
+  /// How the portrait is cropped on wide screens. Raise the second number to
+  /// move the face up in the frame.
+  static const _wideAlignment = Alignment(0.2, 0.15);
   final VoidCallback onWork;
   final VoidCallback onMusic;
 
@@ -83,7 +87,7 @@ class HeroSection extends StatelessWidget {
       Content.heroPhoto,
       fit: BoxFit.cover,
       // Keep the face in view: it sits right of center, a little high.
-      alignment: wide ? const Alignment(0.2, 0.15) : const Alignment(0.4, -0.6),
+      alignment: wide ? _wideAlignment : const Alignment(0.4, -0.6),
       semanticLabel: 'Portrait of ${Content.name}',
     );
 
@@ -101,7 +105,12 @@ class HeroSection extends StatelessWidget {
                 bottom: 0,
                 right: 0,
                 width: size.width * 0.6,
-                child: photo,
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: photo),
+                    const _NameTag(alignment: _wideAlignment),
+                  ],
+                ),
               )
             else
               // On phones the photo fills the top part, so the text below
@@ -158,4 +167,78 @@ class HeroSection extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A small name tag off to the lower right of the face in the portrait, with
+/// a violet block behind it like the featured cover. Works out where the face
+/// lands after the photo is cropped to fill its box.
+class _NameTag extends StatelessWidget {
+  const _NameTag({required this.alignment});
+  final Alignment alignment;
+
+  // The portrait's size in pixels, and where the tag's top-left corner goes
+  // in it (0–1): below and to the right of the face.
+  static const _photoSize = Size(1084, 1448);
+  static const _anchor = Offset(0.68, 0.6);
+
+  /// How far the violet block sticks out below and to the right.
+  static const _shadow = 6.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth, h = box.maxHeight;
+      final scale = math.max(w / _photoSize.width, h / _photoSize.height);
+      final iw = _photoSize.width * scale, ih = _photoSize.height * scale;
+      final left = (w - iw) * (alignment.x + 1) / 2 + _anchor.dx * iw;
+      final top = (h - ih) * (alignment.y + 1) / 2 + _anchor.dy * ih;
+      return Stack(
+        children: [
+          Positioned(
+            left: left,
+            top: top,
+            child: Reveal(
+              delay: const Duration(milliseconds: 600),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    left: _shadow,
+                    top: _shadow,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: Palette.yellow,
+                        shape: bevel(10),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      right: _shadow,
+                      bottom: _shadow,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      decoration: ShapeDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Palette.pink, Palette.orange],
+                        ),
+                        shape: bevel(10),
+                      ),
+                      child: Text(
+                        Content.name,
+                        style: AppText.heading(15, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }
