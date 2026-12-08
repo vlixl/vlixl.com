@@ -22,7 +22,7 @@ class WorkSection extends StatelessWidget {
           const Reveal(
             child: SectionHeader(
               eyebrow: 'Work',
-              title: 'Things I build.',
+              title: 'Things I build',
               color: Palette.blue,
               intro:
                   'Computer science and machine learning projects. '

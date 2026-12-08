@@ -23,6 +23,9 @@ abstract final class Content {
   /// Wide photo that opens the music section.
   static const musicPhoto = 'assets/images/piano.webp';
 
+  /// Wide photo that opens the writing page.
+  static const writingPhoto = 'assets/images/typewriter.webp';
+
   // TODO(vlixl): edit these in your own words.
   static const heroIntro =
       "Hi, I'm Valentin Avren! I study computer science, "

@@ -9,7 +9,8 @@ import 'hover.dart';
 import 'layout.dart';
 import 'logo_mark.dart';
 
-/// A link in the nav. Its [key] marks the section the link scrolls to.
+/// A link in the nav. Its [key] marks the section the link scrolls to, on
+/// pages that have one.
 class NavItem {
   NavItem(this.label, this.color);
   final String label;
@@ -17,7 +18,7 @@ class NavItem {
   final key = GlobalKey();
 }
 
-/// Top bar: logo on the left, section links on the right (a menu button on
+/// Top bar: logo on the left, page and section links on the right (a menu button on
 /// narrow screens). White over the landing photo; once the page scrolls it
 /// frosts over and the links turn dark.
 class NavBar extends StatelessWidget {
@@ -27,12 +28,17 @@ class NavBar extends StatelessWidget {
     required this.items,
     required this.onTap,
     required this.onLogo,
+    this.light = false,
   });
 
   final ScrollController scroll;
   final List<NavItem> items;
   final ValueChanged<NavItem> onTap;
   final VoidCallback onLogo;
+
+  /// For pages that open on a light background: the bar starts out frosted
+  /// with dark links instead of white ones.
+  final bool light;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +72,7 @@ class NavBar extends StatelessWidget {
     return AnimatedBuilder(
       animation: scroll,
       builder: (context, _) {
-        final scrolled = scroll.hasClients && scroll.offset > 40;
+        final scrolled = light || (scroll.hasClients && scroll.offset > 40);
         // t goes 0 → 1 as the bar frosts over. Only the white's opacity
         // changes, so the fade never passes through gray, and the blur eases
         // in with it instead of popping on.
