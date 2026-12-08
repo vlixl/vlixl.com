@@ -16,7 +16,7 @@ const site = 'https://vlixl.com';
 void main() {
   final pages = ['/', '/music', '/writing'];
   final files =
-      Directory('assets/poems')
+      Directory('assets/writing')
           .listSync()
           .whereType<File>()
           .where((f) => f.path.endsWith('.md'))

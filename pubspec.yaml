@@ -12,7 +12,6 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
-  google_fonts: ^9.0.0
   material_ui: ^1.12.0
   url_launcher: ^6.3.3
 
@@ -26,4 +25,26 @@ flutter:
   assets:
     - assets/images/
     - assets/music/
-    - assets/poems/
+    - assets/writing/
+
+  # Bundled with the site, so pages don't fetch fonts from Google.
+  fonts:
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Medium.ttf
+          weight: 500
+    - family: Newsreader
+      fonts:
+        - asset: assets/fonts/Newsreader-Regular.ttf
+        - asset: assets/fonts/Newsreader-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Newsreader-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Newsreader-BoldItalic.ttf
+          weight: 700
+          style: italic

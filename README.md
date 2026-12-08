@@ -63,7 +63,7 @@ placeholder.
 
 ### Writing
 
-Each piece is a `.md` file in `assets/poems/`. The file name becomes its
+Each piece is a `.md` file in `assets/writing/`. The file name becomes its
 address: `The Great Rabbit.md` → `/writing/the-great-rabbit`.
 
 ```
@@ -105,9 +105,19 @@ without one it shows as "Soon".
 - Shown on the site: `assets/images/` (`portrait.webp` for the home page,
   `piano.webp` for Music, `typewriter.webp` for Writing). Their paths are set
   in `content.dart`.
-- Keep originals in `assets/unused/`. That folder isn't part of the site, so
-  big files there cost nothing. Shrink a photo before using it, to about
-  2400 px wide as `.webp` (the current ones are 60–170 KB).
+- Keep originals in `assets/unused/`. That folder isn't part of the site and
+  isn't saved in git (it's in `.gitignore`), so big files there cost
+  nothing, but back them up somewhere else. Shrink a photo before using it,
+  to about 2400 px wide as `.webp` (the current ones are 60–170 KB).
+
+### Fonts
+
+The fonts are bundled in `assets/fonts/` and listed under `fonts:` in
+`pubspec.yaml`, so visitors never download them from anywhere else. Only
+the styles the site uses are included: Plus Jakarta Sans Regular and
+Medium, Outfit Medium (the wordmark), and Newsreader Regular, Italic, Bold
+and Bold Italic (the writing pages). To use another weight or style, add
+its file there and in `pubspec.yaml`.
 
 ### Link preview image
 
@@ -115,7 +125,7 @@ without one it shows as "Soon".
 It's drawn from `tool/share/share.svg` (your portrait, the logo, the
 wordmark and the tagline). To change it, edit the SVG, then run
 `bash tool/share/make.sh`. That needs Inkscape, Python with Pillow and the
-Outfit font.
+Outfit font installed on your computer (`assets/fonts/Outfit-Medium.ttf`).
 
 The text in the preview (title and description) is in `web/index.html`,
 next to the `og:` tags.
@@ -129,7 +139,7 @@ lib/
   data/
     content.dart        site text, projects, releases, links: edit here
     models.dart         Track, Release, SocialLink, Facet, Project
-    writing.dart        reads the pieces in assets/poems
+    writing.dart        reads the pieces in assets/writing
     slug.dart           file name → address (shared with tool/sitemap.dart)
   pages/
     routes.dart         every address: which page it shows, tab titles
@@ -156,6 +166,12 @@ lib/
     track_cover.dart    gradient placeholder covers
     backdrop.dart       background shapes
   player/               playback state, controls, the docked player
+assets/
+  images/               photos shown on the site
+  writing/              poems, stories and essays (.md)
+  music/                the tracks (.mp3)
+  fonts/                the bundled fonts
+  unused/               originals, not on the site or in git
 web/
   index.html            page title, description, link preview tags
   sitemap.xml           made by tool/sitemap.dart

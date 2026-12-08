@@ -26,7 +26,6 @@ abstract final class Content {
   /// Wide photo that opens the writing page.
   static const writingPhoto = 'assets/images/typewriter.webp';
 
-  // TODO(vlixl): edit these in your own words.
   static const heroIntro =
       "Hi, I'm Valentin Avren! I study computer science, "
       'enjoy exploring mathematics and machine learning, '

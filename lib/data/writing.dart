@@ -4,7 +4,7 @@ import 'slug.dart';
 
 /// Folder the literary works live in. Every `.md` file in it shows up on the
 /// writing page.
-const writingFolder = 'assets/poems/';
+const writingFolder = 'assets/writing/';
 
 /// One piece of writing: a poem, a story, an essay.
 ///

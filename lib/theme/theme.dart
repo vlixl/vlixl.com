@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'palette.dart';
 
@@ -17,12 +16,16 @@ ShapeBorder bevelOutlined(double cut, Color color, [double width = 2]) =>
       side: BorderSide(color: color, width: width),
     );
 
-/// Typography: plusJakartaSans (a refined geometric sans in the Futura tradition) for
-/// display, headings and labels, used light with open spacing for elegance;
-/// Inter for body text, for clean, effortless reading.
+/// Typography. Plus Jakarta Sans for everything except the wordmark (Outfit
+/// Medium) and the writing pages (Newsreader, a serif for reading). The
+/// fonts are bundled in assets/fonts and listed in pubspec.yaml; only the
+/// weights and styles used here are included.
 abstract final class AppText {
+  static const sans = 'Plus Jakarta Sans';
+
   static TextStyle display(double size, {Color color = Palette.ink}) =>
-      GoogleFonts.plusJakartaSans(
+      TextStyle(
+        fontFamily: sans,
         fontSize: size,
         fontWeight: FontWeight.w400,
         height: 1.05,
@@ -31,7 +34,8 @@ abstract final class AppText {
       );
 
   static TextStyle heading(double size, {Color color = Palette.ink}) =>
-      GoogleFonts.plusJakartaSans(
+      TextStyle(
+        fontFamily: sans,
         fontSize: size,
         fontWeight: FontWeight.w500,
         height: 1.2,
@@ -43,7 +47,8 @@ abstract final class AppText {
     double size, {
     Color color = Palette.inkSoft,
     FontWeight weight = FontWeight.w400,
-  }) => GoogleFonts.plusJakartaSans(
+  }) => TextStyle(
+    fontFamily: sans,
     fontSize: size * 0.94,
     fontWeight: weight,
     height: 1.75,
@@ -56,7 +61,8 @@ abstract final class AppText {
     Color color = Palette.ink,
     FontWeight weight = FontWeight.w400,
     double height = 1.7,
-  }) => GoogleFonts.newsreader(
+  }) => TextStyle(
+    fontFamily: 'Newsreader',
     fontSize: size,
     fontWeight: weight,
     height: height,
@@ -64,7 +70,8 @@ abstract final class AppText {
   );
 
   /// The vlixl logotype.
-  static TextStyle wordmark(double size) => GoogleFonts.outfit(
+  static TextStyle wordmark(double size) => TextStyle(
+    fontFamily: 'Outfit',
     fontSize: size,
     fontWeight: FontWeight.w500, // Outfit Medium
     height: 1.05,
@@ -72,7 +79,8 @@ abstract final class AppText {
   );
 
   static TextStyle label({Color color = Palette.ink, double size = 13}) =>
-      GoogleFonts.plusJakartaSans(
+      TextStyle(
+        fontFamily: sans,
         fontSize: size,
         fontWeight: FontWeight.w500,
         letterSpacing: size * 0.28,
@@ -92,7 +100,7 @@ ThemeData buildTheme() {
     scaffoldBackgroundColor: Palette.paper,
   );
   return base.copyWith(
-    textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme),
+    textTheme: base.textTheme.apply(fontFamily: AppText.sans),
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
   );

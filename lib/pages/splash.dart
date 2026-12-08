@@ -1,19 +1,18 @@
 import 'dart:async';
 
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/content.dart';
 import '../theme/palette.dart';
-import '../theme/theme.dart';
 import '../widgets/logo_mark.dart';
 
 /// Loading screen shown on first launch.
 ///
 /// The logo assembles from its shards while the spectrum bar fills
-/// underneath. Meanwhile the site's fonts are downloaded, so the page never
-/// appears with a fallback font. When both are done the splash fades out and
-/// reveals [child].
+/// underneath. Meanwhile the landing photo is decoded, so it's there the
+/// moment the page appears. When both are done the splash fades out and
+/// reveals [child]. (Fonts need no wait: they're bundled, and Flutter loads
+/// them before the app starts.)
 class SplashGate extends StatefulWidget {
   const SplashGate({super.key, required this.child});
   final Widget child;
@@ -52,23 +51,11 @@ class _SplashGateState extends State<SplashGate> with TickerProviderStateMixin {
   }
 
   Future<void> _load() async {
-    // Touch every text style once so google_fonts starts downloading them.
-    AppText.display(10);
-    AppText.heading(10);
-    AppText.body(10);
-    AppText.body(10, weight: FontWeight.w700);
-    AppText.label();
-    AppText.wordmark(10);
-
-    final fonts = GoogleFonts.pendingFonts().timeout(
-      const Duration(seconds: 4),
-      onTimeout: () => const [],
-    );
     // Decode the landing photo now so it is on screen the moment the splash
     // lifts.
     final photo = precacheImage(const AssetImage(Content.heroPhoto), context);
     try {
-      await Future.wait<void>([_intro.forward().orCancel, fonts, photo]);
+      await Future.wait<void>([_intro.forward().orCancel, photo]);
     } on TickerCanceled {
       return; // The splash was removed before it finished.
     }

@@ -16,7 +16,6 @@ abstract final class Palette {
   static const ink = Color(0xFF141026);
   static const inkSoft = Color(0xFF5B5672);
   static const paper = Color(0xFFFFFFFF);
-  static const paperTint = Color(0xFFF8F6FC);
 
   /// Washed-out tint like the large background shapes in the brand sheet.
   static Color wash(Color c, [double amount = 0.16]) =>

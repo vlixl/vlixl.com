@@ -49,3 +49,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Original, uncompressed photos: kept locally, not part of the site.
+assets/unused/
