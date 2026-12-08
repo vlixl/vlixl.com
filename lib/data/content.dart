@@ -15,7 +15,7 @@ export 'models.dart';
 
 abstract final class Content {
   static const name = 'Valentin Avren';
-  static const tagline = 'Code, research and music.';
+  static const tagline = 'Code, research, music and writing.';
 
   /// Full-screen photo on the landing screen.
   static const heroPhoto = 'assets/images/portrait.webp';
@@ -64,10 +64,15 @@ abstract final class Content {
       Icons.piano_outlined,
       Palette.pink,
     ),
+    Facet(
+      'Writing',
+      'Poems, stories and essays, when the words come.',
+      Icons.edit_note_rounded,
+      Palette.orange,
+    ),
   ];
 
-  static const email =
-      'vlixl.tech@gmail.com'; // TODO(vlixl): real contact address
+  static const email = 'vlixl.tech@gmail.com';
 
   static final releases = <Release>[
     _single('Dear Valentin', 2026, [Palette.pink, Palette.orange], 200),

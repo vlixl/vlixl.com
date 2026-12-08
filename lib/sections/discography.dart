@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/content.dart';
@@ -18,6 +19,8 @@ class DiscographySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
     final cols = w >= 1100 ? 3 : (w >= 640 ? 2 : 1);
+    // On phones a list is easier to scan than one big cover per screen.
+    final list = w < 640;
 
     return Section(
       child: Column(
@@ -28,22 +31,33 @@ class DiscographySection extends StatelessWidget {
               eyebrow: 'All tracks',
               title: 'Every release,\nits own color.',
               color: Palette.sky,
-              intro: 'Tap any cover to listen.',
+              intro: 'Tap any track to listen.',
             ),
           ),
           const SizedBox(height: 56),
-          GridWrap(
-            columns: cols,
-            gap: 32,
-            runGap: 48,
-            children: [
-              for (final (i, r) in Content.releases.indexed)
-                Reveal(
-                  delay: Duration(milliseconds: 80 * (i % cols)),
-                  child: _ReleaseCard(release: r),
-                ),
-            ],
-          ),
+          if (list)
+            Column(
+              children: [
+                for (final (i, r) in Content.releases.indexed)
+                  Reveal(
+                    delay: Duration(milliseconds: 40 * i),
+                    child: _ReleaseRow(release: r),
+                  ),
+              ],
+            )
+          else
+            GridWrap(
+              columns: cols,
+              gap: 32,
+              runGap: 48,
+              children: [
+                for (final (i, r) in Content.releases.indexed)
+                  Reveal(
+                    delay: Duration(milliseconds: 80 * (i % cols)),
+                    child: _ReleaseCard(release: r),
+                  ),
+              ],
+            ),
         ],
       ),
     );
@@ -140,14 +154,25 @@ class _CardCover extends StatelessWidget {
             Positioned(
               left: 16,
               bottom: 16,
-              child: AnimatedOpacity(
-                opacity: active ? 1 : 0,
-                duration: const Duration(milliseconds: 200),
-                child: PlayButton(
-                  playing: playing,
-                  size: 52,
-                  color: Palette.ink,
-                  onTap: () => PlayerScope.read(context).play(release),
+              // Without a mouse there's no hover, so always show it.
+              child: ListenableBuilder(
+                listenable: RendererBinding.instance.mouseTracker,
+                builder: (context, child) => AnimatedOpacity(
+                  opacity:
+                      active ||
+                          !RendererBinding
+                              .instance
+                              .mouseTracker
+                              .mouseIsConnected
+                      ? 1
+                      : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: PlayButton(
+                    playing: playing,
+                    size: 52,
+                    color: Palette.ink,
+                    onTap: () => PlayerScope.read(context).play(release),
+                  ),
                 ),
               ),
             ),
@@ -156,4 +181,73 @@ class _CardCover extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// One release as a compact row, for phones: small cover, title, and a play
+/// button that's always there.
+class _ReleaseRow extends StatelessWidget {
+  const _ReleaseRow({required this.release});
+  final Release release;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = release;
+    final p = PlayerScope.of(context);
+    final playing = p.isCurrent(r) && p.playing;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => p.play(r),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: Palette.ink.withValues(alpha: 0.1)),
+          ),
+        ),
+        child: Row(
+          children: [
+            SizedBox.square(
+              dimension: 64,
+              child: ClipPath(
+                clipper: ShapeBorderClipper(shape: bevel(10)),
+                child: TrackCover(release: r),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    r.title,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.heading(
+                      19,
+                      color: playing ? r.color : Palette.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${r.type.toUpperCase()} · ${r.year} · '
+                    '${formatDuration(r.tracks.first.duration)}',
+                    style: AppText.label(color: Palette.inkSoft, size: 10),
+                  ),
+                ],
+              ),
+            ),
+            if (playing) ...[
+              const Equalizer(active: true, height: 16),
+              const SizedBox(width: 12),
+            ],
+            PlayButton(
+              playing: playing,
+              size: 44,
+              color: r.color,
+              onTap: () => p.play(r),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

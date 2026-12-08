@@ -3,14 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../data/writing.dart';
 import '../theme/palette.dart';
 import '../theme/theme.dart';
-import '../widgets/brand.dart';
 import '../widgets/hover.dart';
 import '../widgets/layout.dart';
 import '../widgets/prose.dart';
 import '../widgets/reveal.dart';
 import 'page_shell.dart';
 
-/// One piece of writing on its own page, in a narrow column for reading.
+/// One piece of writing on its own page: plain paper, a serif and a narrow
+/// column, with nothing else to distract from the text.
 class ReadingPage extends StatelessWidget {
   const ReadingPage({super.key, required this.slug});
 
@@ -18,11 +18,12 @@ class ReadingPage extends StatelessWidget {
   final String slug;
 
   /// Widest the text gets, for comfortable line lengths.
-  static const _measure = 720.0;
+  static const _measure = 660.0;
 
   @override
   Widget build(BuildContext context) => PageShell(
     page: SitePage.reading,
+    backdrop: false,
     build: (shell) => [
       Section(
         child: Center(
@@ -58,41 +59,46 @@ class _Work extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
-    final eyebrow = [
+    final meta = [
       work.kind ?? 'Writing',
       if (work.date != null) formatDate(work.date!),
-    ].join(' · ');
+      '${work.minutes} min read',
+    ].join('  ·  ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _BackLink(onTap: onBack),
-        const SizedBox(height: 48),
+        const SizedBox(height: 56),
         Reveal(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Eyebrow(eyebrow, color: Palette.orange),
-              const SizedBox(height: 18),
+              Text(
+                meta.toUpperCase(),
+                style: AppText.label(color: Palette.inkSoft, size: 11),
+              ),
+              const SizedBox(height: 20),
               Text(
                 work.title,
-                style: AppText.display(sectionTitleSize(w) * 0.8),
+                style: AppText.serif(
+                  w < 600 ? 40 : 56,
+                  height: 1.1,
+                ).copyWith(letterSpacing: -0.5),
               ),
               if (work.note != null) ...[
                 const SizedBox(height: 16),
                 Text(
                   work.note!,
-                  style: AppText.body(18).copyWith(fontStyle: FontStyle.italic),
+                  style: AppText.serif(
+                    20,
+                    color: Palette.inkSoft,
+                  ).copyWith(fontStyle: FontStyle.italic),
                 ),
               ],
-              const SizedBox(height: 16),
-              Text(
-                '${work.minutes} MIN READ',
-                style: AppText.label(color: Palette.inkSoft, size: 11),
-              ),
               const SizedBox(height: 36),
-              const SizedBox(width: 120, child: ColorBar(height: 4)),
-              const SizedBox(height: 44),
+              Container(width: 40, height: 2, color: Palette.orange),
+              const SizedBox(height: 40),
             ],
           ),
         ),

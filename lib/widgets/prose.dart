@@ -6,9 +6,9 @@ import '../theme/theme.dart';
 /// Lays out a piece of writing exactly as it was typed: every line break is
 /// kept, blank lines separate paragraphs and stanzas, and a line of just
 /// `---` becomes a divider. `*italic*`, `**bold**` and `***both***` work
-/// inside the text.
+/// inside the text. Set in the reading serif.
 class Prose extends StatelessWidget {
-  const Prose({super.key, required this.text, this.accent = Palette.amber});
+  const Prose({super.key, required this.text, this.accent = Palette.orange});
 
   final String text;
 
@@ -18,7 +18,7 @@ class Prose extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
-    final style = AppText.body(w < 600 ? 18 : 20, color: Palette.ink);
+    final style = AppText.serif(w < 600 ? 19 : 21, height: 1.75);
     final blocks = text.trim().split(RegExp(r'\n\s*\n'));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,7 +29,7 @@ class Prose extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),
               child: Center(
-                child: Container(width: 64, height: 3, color: accent),
+                child: Container(width: 40, height: 2, color: accent),
               ),
             )
           else

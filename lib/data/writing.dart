@@ -53,6 +53,15 @@ class Writing {
     return line.replaceAll('*', '');
   }
 
+  /// The first paragraph or stanza, without formatting marks, for previews.
+  String get preview => body
+      .split(RegExp(r'\n\s*\n'))
+      .firstWhere((b) => b.trim() != '---', orElse: () => '')
+      .split('\n')
+      .map((l) => l.trim())
+      .join('\n')
+      .replaceAll('*', '');
+
   static Future<List<Writing>>? _all;
 
   /// Every piece, newest first. Loaded once and then reused.

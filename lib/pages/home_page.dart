@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../sections/about.dart';
 import '../sections/hero.dart';
+import '../sections/more.dart';
 import '../sections/work.dart';
 import 'page_shell.dart';
 
-/// The landing page: hero, about and work. Music and writing have their own
-/// pages.
+/// The landing page: hero, about and work, then a taste of the music and
+/// writing, which have their own pages.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -21,6 +22,11 @@ class HomePage extends StatelessWidget {
       ),
       KeyedSubtree(key: shell.keyFor('About'), child: const AboutSection()),
       KeyedSubtree(key: shell.keyFor('Work'), child: const WorkSection()),
+      MoreSection(
+        onMusic: () => shell.open(Routes.music),
+        onWriting: () => shell.open(Routes.writing),
+        onRead: (slug) => shell.open(Routes.work(slug)),
+      ),
     ],
   );
 }

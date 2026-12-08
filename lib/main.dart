@@ -1,3 +1,5 @@
+import 'package:flutter/semantics.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/home_page.dart';
@@ -9,7 +11,17 @@ import 'pages/splash.dart';
 import 'player/player_controller.dart';
 import 'theme/theme.dart';
 
-void main() => runApp(const VlixlApp());
+void main() {
+  // Clean addresses (vlixl.com/writing) instead of vlixl.com/#/writing.
+  // Cloudflare Pages serves the site for any address it doesn't have a file
+  // for, so these load directly too.
+  usePathUrlStrategy();
+  WidgetsFlutterBinding.ensureInitialized();
+  // Always build the text layer screen readers and search engines read,
+  // instead of waiting for a screen reader to ask for it.
+  SemanticsBinding.instance.ensureSemantics();
+  runApp(const VlixlApp());
+}
 
 class VlixlApp extends StatefulWidget {
   const VlixlApp({super.key});

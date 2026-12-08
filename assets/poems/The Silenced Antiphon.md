@@ -1,6 +1,7 @@
 ---
 title: The Silenced Antiphon
 date: 2026-07-20
+kind: Essay
 ---
 From the start, I sought the truth behind it all.
 

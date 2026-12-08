@@ -50,6 +50,19 @@ abstract final class AppText {
     color: color,
   );
 
+  /// Serif for reading: the writing pages' titles and text.
+  static TextStyle serif(
+    double size, {
+    Color color = Palette.ink,
+    FontWeight weight = FontWeight.w400,
+    double height = 1.7,
+  }) => GoogleFonts.newsreader(
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    color: color,
+  );
+
   /// The vlixl logotype.
   static TextStyle wordmark(double size) => GoogleFonts.outfit(
     fontSize: size,

@@ -1,6 +1,7 @@
 ---
 title: As I believe it.
 date: 2026-11-16
+kind: Poem
 ---
 
 Stumbling and falling without a light to see,

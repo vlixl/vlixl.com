@@ -1,6 +1,7 @@
 ---
 title: Let There
 date: 2026-11-21
+kind: Poem
 ---
 
 Laying bare on a moving floor

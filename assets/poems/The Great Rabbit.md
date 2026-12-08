@@ -1,6 +1,7 @@
 ---
 title: The Great Rabbit
 date: 2026-04-14
+kind: Story
 ---
 Once upon a time, there was a little rabbit that lived in the forest. The rabbit saw his father coming home with a lot of food. So, he asked his father “Why do you work so hard to get food, papa?” The father answered “Because I want you to grow up to become a great rabbit.” The little rabbit was happy, but then he thought to himself. What does it take to become a great rabbit? 
 

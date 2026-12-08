@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="scrim" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#141026" stop-opacity="1"/>
+      <stop offset="0.45" stop-color="#141026" stop-opacity="1"/>
+      <stop offset="0.62" stop-color="#141026" stop-opacity="0.5"/>
+      <stop offset="0.85" stop-color="#141026" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#141026"/>
+  <image x="540" y="-145" width="660" height="882" preserveAspectRatio="none" xlink:href="__PORTRAIT__"/>
+  <rect width="1200" height="630" fill="url(#scrim)"/>
+  <image x="80" y="96" width="72" height="72" xlink:href="__LOGO__"/>
+  <g font-family="Outfit" font-weight="500">
+    <rect x="80" y="238" width="11" height="11" fill="#FFB31D" transform="rotate(45 85.5 243.5)"/>
+    <text x="106" y="250" font-size="20" letter-spacing="5.5" fill="#FFB31D">VALENTIN AVREN</text>
+    <text x="74" y="390" font-size="150" letter-spacing="-3.5"><tspan fill="#2F5CF2">v</tspan><tspan fill="#1796F7">l</tspan><tspan fill="#B546E4">i</tspan><tspan fill="#FF538E">x</tspan><tspan fill="#FF8C28">l</tspan></text>
+    <text x="80" y="460" font-size="38" fill="#FFFFFF">Code, research, music and writing.</text>
+    <text x="80" y="522" font-size="22" letter-spacing="4" fill="#FFFFFF" fill-opacity="0.6">VLIXL.COM</text>
+  </g>
+  <g>
+    <rect x="0" y="618" width="172" height="12" fill="#2F5CF2"/>
+    <rect x="171" y="618" width="172" height="12" fill="#1796F7"/>
+    <rect x="342" y="618" width="172" height="12" fill="#B546E4"/>
+    <rect x="513" y="618" width="172" height="12" fill="#FF538E"/>
+    <rect x="684" y="618" width="172" height="12" fill="#FF8C28"/>
+    <rect x="855" y="618" width="172" height="12" fill="#FFB31D"/>
+    <rect x="1026" y="618" width="174" height="12" fill="#FFCD00"/>
+  </g>
+</svg>

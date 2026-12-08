@@ -29,7 +29,11 @@ class NavBar extends StatelessWidget {
     required this.onTap,
     required this.onLogo,
     this.light = false,
+    this.current,
   });
+
+  /// Label of the page being shown, which stays highlighted.
+  final String? current;
 
   final ScrollController scroll;
   final List<NavItem> items;
@@ -65,7 +69,12 @@ class NavBar extends StatelessWidget {
           )
         else
           for (final item in items)
-            _NavLink(item: item, color: fg, onTap: () => onTap(item)),
+            _NavLink(
+              item: item,
+              color: fg,
+              selected: item.label == current,
+              onTap: () => onTap(item),
+            ),
       ],
     );
 
@@ -174,8 +183,12 @@ class _NavLink extends StatelessWidget {
     required this.item,
     required this.color,
     required this.onTap,
+    this.selected = false,
   });
   final NavItem item;
+
+  /// Whether this is the page being shown: stays as if hovered.
+  final bool selected;
 
   /// Text color when not hovered.
   final Color color;
@@ -184,24 +197,27 @@ class _NavLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Hover(
     onTap: onTap,
-    builder: (context, hover) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            item.label.toUpperCase(),
-            style: AppText.label(color: hover ? item.color : color, size: 12),
-          ),
-          const SizedBox(height: 6),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            height: 3,
-            width: hover ? 28 : 0,
-            color: item.color,
-          ),
-        ],
-      ),
-    ),
+    builder: (context, hovered) {
+      final hover = hovered || selected;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              item.label.toUpperCase(),
+              style: AppText.label(color: hover ? item.color : color, size: 12),
+            ),
+            const SizedBox(height: 6),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: 3,
+              width: hover ? 28 : 0,
+              color: item.color,
+            ),
+          ],
+        ),
+      );
+    },
   );
 }

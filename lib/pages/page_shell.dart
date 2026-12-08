@@ -73,7 +73,11 @@ class PageShell extends StatefulWidget {
     required this.page,
     required this.build,
     this.darkTop = false,
+    this.backdrop = true,
   });
+
+  /// Whether to draw the colored shapes behind the page. Off for reading.
+  final bool backdrop;
 
   /// Which page this is.
   final SitePage page;
@@ -195,7 +199,7 @@ class PageShellState extends State<PageShell> {
   Widget build(BuildContext context) => Scaffold(
     body: Stack(
       children: [
-        Positioned.fill(child: Backdrop(scroll: scroll)),
+        if (widget.backdrop) Positioned.fill(child: Backdrop(scroll: scroll)),
         SingleChildScrollView(
           controller: scroll,
           child: Column(
@@ -218,6 +222,11 @@ class PageShellState extends State<PageShell> {
             onTap: _onNav,
             onLogo: () => _home ? scrollToTop() : _backHome('top'),
             light: !widget.darkTop,
+            current: switch (widget.page) {
+              SitePage.home => null,
+              SitePage.music => 'Music',
+              SitePage.writing || SitePage.reading => 'Writing',
+            },
           ),
         ),
         const Positioned(

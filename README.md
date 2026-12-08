@@ -1,58 +1,168 @@
 # vlixl.com
 
-The portfolio of Valentin Avren (vlixl): computer science, machine learning
-and music. Built with Flutter (web).
+The personal site of Valentin Avren (vlixl): computer science, machine
+learning, music and writing. Built with Flutter for the web and hosted on
+Cloudflare Pages.
 
-color pallette: https://coolors.co/2f5cf2-1796f7-b546e4-ff538e-ff8c28-ffb31d-ffcd00
+Color palette: https://coolors.co/2f5cf2-1796f7-b546e4-ff538e-ff8c28-ffb31d-ffcd00
 
-## Run
+## Pages
+
+| Address              | What's there                                        |
+| -------------------- | --------------------------------------------------- |
+| `/`                  | Hero, About, Work, a preview of music and writing   |
+| `/music`             | Featured track and every release                    |
+| `/writing`           | Every piece of writing, newest first                |
+| `/writing/<name>`    | One piece, on a plain page for reading              |
+
+Every page ends with Contact, and the music player keeps playing between
+pages.
+
+## Run it
 
 ```bash
-flutter run -d chrome            # dev, hot reload
-flutter build web --release      # production build → build/web
+flutter run -d chrome            # while working, with hot reload
+flutter build web --release      # the real site, into build/web
 ```
+
+To try the built site the way Cloudflare serves it (so addresses like
+`/writing` load directly), serve `build/web` with the small script in
+`tool/`:
+
+```bash
+python3 tool/serve.py 8787       # then open http://localhost:8787
+```
+
+## Publish
+
+1. If you added, removed or renamed a piece of writing, update the sitemap
+   first: `dart run tool/sitemap.dart`
+2. `flutter build web --release`
+3. Upload `build/web` to Cloudflare Pages.
+
+Clean addresses (`/writing` rather than `/#/writing`) work because Cloudflare
+Pages answers any address it has no file for with `index.html`. That only
+happens while there is **no `404.html`** in the site, so don't add one to
+`web/`.
+
+### Once, after the first deploy with these changes
+
+- In Google Search Console, submit `https://vlixl.com/sitemap.xml`
+  (Indexing → Sitemaps).
+- Link previews are cached by the apps that show them. If an old link still
+  shows the old preview, ask the app to look again: LinkedIn's
+  [Post Inspector](https://www.linkedin.com/post-inspector/), or Facebook's
+  [Sharing Debugger](https://developers.facebook.com/tools/debug/). Others
+  refresh on their own within about a week.
 
 ## Edit content
 
-Text, projects, releases, tracks and socials all live in
-`lib/data/content.dart`. Search it for `TODO(vlixl)` to find the placeholders.
+Most text, the projects, the releases and the social links live in
+`lib/data/content.dart`. Search it for `TODO(vlixl)` to find what's still a
+placeholder.
 
-- **Audio:** put files in `assets/music/`, list that folder under `assets:` in
-  `pubspec.yaml`, and set `audioUrl: 'assets/music/name.mp3'` on a `Track`
-  (a full `https://` URL works too). A track without audio plays in preview
-  mode: the player animates but makes no sound.
-- **Projects:** add to `Content.projects`. Give one a `url` to make its card
-  clickable; without one it shows as "soon".
-- **Cover art:** each release gets a two-color gradient placeholder from its
-  `colors`. Set `coverAsset` to use real artwork instead.
-- **Photos:** `Content.heroPhoto` (landing screen) and `Content.musicPhoto`
-  (music section banner).
+### Writing
+
+Each piece is a `.md` file in `assets/poems/`. The file name becomes its
+address: `The Great Rabbit.md` → `/writing/the-great-rabbit`.
+
+```
+---
+title: The Great Rabbit
+date: 2026-04-14
+kind: Story
+note: For my father.
+---
+The text, exactly as it should look.
+
+A blank line starts a new paragraph or stanza.
+```
+
+- `title` is shown as written; `date` (YYYY-MM-DD) sets the order, newest
+  first. `kind` (Poem, Story, Essay, ...) and `note` (a line under the title)
+  are optional.
+- Every line break is kept. `*italic*`, `**bold**` and `***both***` work, and
+  a line of just `---` becomes a divider.
+- After adding, removing or renaming a piece, run
+  `dart run tool/sitemap.dart` so search engines hear about it.
+
+### Music
+
+- Put the `.mp3` in `assets/music/`, then add a `_single(...)` line to
+  `Content.releases` with the title (matching the file name), year, two
+  colors for the cover and the length in seconds.
+- `Content.featured` picks the track shown first and on the home page.
+- Covers are two-color gradients for now. Set `coverAsset` on a release to
+  use real artwork.
+
+### Work
+
+Add to `Content.projects`. Give one a `url` to make its card clickable;
+without one it shows as "Soon".
+
+### Photos
+
+- Shown on the site: `assets/images/` (`portrait.webp` for the home page,
+  `piano.webp` for Music, `typewriter.webp` for Writing). Their paths are set
+  in `content.dart`.
+- Keep originals in `assets/unused/`. That folder isn't part of the site, so
+  big files there cost nothing. Shrink a photo before using it, to about
+  2400 px wide as `.webp` (the current ones are 60–170 KB).
+
+### Link preview image
+
+`web/share.jpg` is the picture shown when someone shares a vlixl.com link.
+It's drawn from `tool/share/share.svg` (your portrait, the logo, the
+wordmark and the tagline). To change it, edit the SVG, then run
+`bash tool/share/make.sh`. That needs Inkscape, Python with Pillow and the
+Outfit font.
+
+The text in the preview (title and description) is in `web/index.html`,
+next to the `og:` tags.
 
 ## Structure
 
 ```
 lib/
-  main.dart           app root and routes
-  theme/              palette (the 7 logo colors), type, beveled shapes
+  main.dart             app start, clean URLs, routes
+  theme/                palette (the 7 logo colors), text styles, bevels
   data/
-    content.dart      all site text, releases, links: edit here
-    models.dart       Track, Release, SocialLink, Facet, Project
+    content.dart        site text, projects, releases, links: edit here
+    models.dart         Track, Release, SocialLink, Facet, Project
+    writing.dart        reads the pieces in assets/poems
+  pages/
+    page_shell.dart     what every page shares: nav, contact, player,
+                        background, tab titles, route names
+    home_page.dart      /
+    music_page.dart     /music
+    writing_page.dart   /writing
+    reading_page.dart   /writing/<name>
+    splash.dart         loading screen
+  sections/             hero, about, work, more (home previews), music,
+                        featured, discography, contact
   widgets/
-    brand.dart        ColorBar, Diamond, Wordmark, Eyebrow
-    layout.dart       Section, SectionHeader, GridWrap, gutters
-    geo_button.dart   the beveled button
-    hover.dart        Hover: hover state for any widget
-    reveal.dart       fade-in on scroll
-    nav_bar.dart      top bar and mobile menu
-    logo_mark.dart    logo drawn from vectors, animated
-    track_cover.dart  gradient placeholder covers
-    backdrop.dart     parallax background shapes
-  player/
-    player_controller.dart  playback state (PlayerScope)
-    controls.dart     Equalizer, PlayButton, SpectrumProgress
-    player_bar.dart   the docked mini-player
-  sections/           hero, about, work, music (featured + discography),
-                      contact
-  pages/              splash (loading screen), home; add new pages here
-                      and register them in main.dart
+    brand.dart          ColorBar, Diamond, Wordmark, Eyebrow
+    layout.dart         Section, SectionHeader, GridWrap, gutters
+    photo_banner.dart   full-screen photo that opens Music and Writing
+    prose.dart          lays out a piece of writing
+    nav_bar.dart        top bar and phone menu
+    geo_button.dart     the beveled button
+    hover.dart          hover state for any widget
+    reveal.dart         fade-in on scroll
+    logo_mark.dart      animated logo
+    track_cover.dart    gradient placeholder covers
+    backdrop.dart       background shapes
+  player/               playback state, controls, the docked player
+web/
+  index.html            page title, description, link preview tags
+  sitemap.xml           made by tool/sitemap.dart
+  robots.txt, share.jpg, icons, manifest
+tool/
+  sitemap.dart          rebuilds web/sitemap.xml
+  serve.py              serves build/web locally, like Cloudflare
+  share/                source and script for web/share.jpg
 ```
+
+To add a page: make it in `lib/pages/` around a `PageShell`, add its address
+to `Routes` in `page_shell.dart`, register it in `main.dart`, and add it to
+`tool/sitemap.dart`.
