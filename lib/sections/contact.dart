@@ -36,13 +36,13 @@ class ContactSection extends StatelessWidget {
                       Text(
                         "Let's make\nsomething colorful.",
                         style: AppText.display(
-                          w < 600 ? 44 : 76,
+                          sectionTitleSize(w),
                           color: Colors.white,
                         ),
                       ),
                       const SizedBox(height: 22),
                       Text(
-                        'Commissions, collaborations, performances or just a hello.',
+                        'Research, internships, collaborations, music commissions or just a hello.',
                         style: AppText.body(18, color: Colors.white70),
                       ),
                       const SizedBox(height: 32),

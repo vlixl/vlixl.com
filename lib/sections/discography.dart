@@ -25,7 +25,7 @@ class DiscographySection extends StatelessWidget {
         children: [
           const Reveal(
             child: SectionHeader(
-              eyebrow: 'Discography',
+              eyebrow: 'All tracks',
               title: 'Every release,\nits own color.',
               color: Palette.sky,
               intro: 'Tap any cover to listen.',
@@ -77,7 +77,7 @@ class _ReleaseCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(r.title, style: AppText.heading(22)),
+                      Text(r.title, style: AppText.heading(24)),
                       const SizedBox(height: 2),
                       Text(
                         _meta(r),
@@ -102,8 +102,8 @@ class _ReleaseCard extends StatelessWidget {
   }
 }
 
-/// The cover square, with its play button in the bottom-left corner. Lifts
-/// with a colored glow when [active].
+/// The cover square. When [active] (hovered or playing) it lifts with a
+/// colored glow and shows a play button in the bottom-left corner.
 class _CardCover extends StatelessWidget {
   const _CardCover({
     required this.release,
@@ -140,11 +140,15 @@ class _CardCover extends StatelessWidget {
             Positioned(
               left: 16,
               bottom: 16,
-              child: PlayButton(
-                playing: playing,
-                size: 52,
-                color: Palette.ink,
-                onTap: () => PlayerScope.read(context).play(release),
+              child: AnimatedOpacity(
+                opacity: active ? 1 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: PlayButton(
+                  playing: playing,
+                  size: 52,
+                  color: Palette.ink,
+                  onTap: () => PlayerScope.read(context).play(release),
+                ),
               ),
             ),
           ],

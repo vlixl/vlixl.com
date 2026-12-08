@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/content.dart';
 import '../theme/palette.dart';
@@ -7,9 +8,9 @@ import '../widgets/hover.dart';
 import '../widgets/layout.dart';
 import '../widgets/reveal.dart';
 
-/// "Coming next": space reserved for future parts of the site.
-class LabSection extends StatelessWidget {
-  const LabSection({super.key});
+/// Computer science and machine learning projects.
+class WorkSection extends StatelessWidget {
+  const WorkSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,22 +21,22 @@ class LabSection extends StatelessWidget {
         children: [
           const Reveal(
             child: SectionHeader(
-              eyebrow: 'Coming next',
-              title: 'More shapes\non the way.',
-              color: Palette.orange,
+              eyebrow: 'Work',
+              title: 'Things I build.',
+              color: Palette.blue,
               intro:
-                  'The music is the center — but vlixl keeps growing. '
-                  'Here is what is being built around it.',
+                  'Computer science and machine learning projects. '
+                  'More are on the way.',
             ),
           ),
           const SizedBox(height: 56),
           GridWrap(
             columns: w >= 1000 ? 3 : (w >= 640 ? 2 : 1),
             children: [
-              for (final (i, idea) in Content.lab.indexed)
+              for (final (i, project) in Content.projects.indexed)
                 Reveal(
                   delay: Duration(milliseconds: 100 * i),
-                  child: _LabCard(idea: idea),
+                  child: _ProjectCard(project: project),
                 ),
             ],
           ),
@@ -45,21 +46,25 @@ class LabSection extends StatelessWidget {
   }
 }
 
-/// Outlined card that floods with its color on hover.
-class _LabCard extends StatelessWidget {
-  const _LabCard({required this.idea});
-  final LabIdea idea;
+/// Outlined card that floods with its color on hover. Opens the project's
+/// link when it has one.
+class _ProjectCard extends StatelessWidget {
+  const _ProjectCard({required this.project});
+  final Project project;
 
   @override
   Widget build(BuildContext context) => Hover(
+    onTap: project.url == null
+        ? null
+        : () => launchUrl(Uri.parse(project.url!)),
     builder: (context, hover) {
-      final fg = hover ? Colors.white : idea.color;
+      final fg = hover ? Colors.white : project.color;
       return AnimatedContainer(
         duration: const Duration(milliseconds: 250),
-        height: 260,
+        height: 300,
         decoration: ShapeDecoration(
-          color: hover ? idea.color : Palette.paper,
-          shape: bevelOutlined(26, idea.color),
+          color: hover ? project.color : Palette.paper,
+          shape: bevelOutlined(26, project.color),
         ),
         child: Stack(
           children: [
@@ -75,7 +80,7 @@ class _LabCard extends StatelessWidget {
                   height: hover ? 120 : 70,
                   color: hover
                       ? Colors.white.withValues(alpha: 0.25)
-                      : Palette.wash(idea.color, 0.3),
+                      : Palette.wash(project.color, 0.3),
                 ),
               ),
             ),
@@ -84,18 +89,18 @@ class _LabCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(idea.icon, size: 34, color: fg),
+                  Icon(project.icon, size: 34, color: fg),
                   const Spacer(),
                   Text(
-                    idea.title,
+                    project.title,
                     style: AppText.heading(
-                      28,
+                      32,
                       color: hover ? Colors.white : Palette.ink,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    idea.text,
+                    project.text,
                     style: AppText.body(
                       15,
                       color: hover
@@ -103,8 +108,14 @@ class _LabCard extends StatelessWidget {
                           : Palette.inkSoft,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text('SOON', style: AppText.label(color: fg, size: 11)),
+                  const SizedBox(height: 14),
+                  Text(
+                    [
+                      ...project.tags,
+                      project.url == null ? 'Soon' : 'View ↗',
+                    ].join('  ·  ').toUpperCase(),
+                    style: AppText.label(color: fg, size: 11),
+                  ),
                 ],
               ),
             ),

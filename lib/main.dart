@@ -28,7 +28,7 @@ class _VlixlAppState extends State<VlixlApp> {
     return PlayerScope(
       controller: _player,
       child: MaterialApp(
-        title: 'vlixl — music in full color',
+        title: 'vlixl — Valentin Avren',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         // Add new pages here as the site grows (e.g. '/visuals', '/live').

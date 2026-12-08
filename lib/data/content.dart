@@ -14,31 +14,51 @@ import 'models.dart';
 export 'models.dart';
 
 abstract final class Content {
-  static const artist = 'vlixl';
   static const name = 'Valentin Avren';
-  static const tagline = 'Music in full color.';
+  static const tagline = 'Code, research and music.';
 
   /// Full-screen photo on the landing screen.
-  static const heroPhoto = 'assets/images/hero.webp';
+  static const heroPhoto = 'assets/images/portrait.webp';
 
-  /// Photo for the about section (WebP: small file, works on every platform).
-  static const portrait = 'assets/images/portrait.webp';
+  /// Wide photo that opens the music section.
+  static const musicPhoto = 'assets/images/piano.webp';
 
+  // TODO(vlixl): edit these in your own words.
   static const heroIntro =
-      'Composer writing for piano and orchestra: quiet, intimate keys and '
-      'wide, cinematic strings, every piece in its own color.';
+      "I'm a computer science student working toward becoming a machine "
+      'learning scientist. vlixl is the name I put on everything I make: '
+      'software, research, and music for piano and orchestra.';
 
   static const bio = [
-    'vlixl is the music project of Valentin Avren, a composer writing for '
-        'solo piano and full orchestra. Each piece starts small, a single '
-        'melody or a few chords at the keys, and grows into something with '
-        'its own color.',
-    'Rooted in classical and film music, the work moves between quiet, '
-        'intimate piano pieces and sweeping orchestral scores made for '
-        'close listening.',
+    "I'm Valentin Avren, a computer science student working toward a career "
+        'as a machine learning scientist.',
+    'I also compose for piano and orchestra. Code and composition are closer '
+        'than they look: both are about finding structure and shaping it into '
+        'something that works.',
+    "vlixl is the name I put on all of it, and it'll grow as I do.",
   ];
 
-  static const stats = [('7', 'colors'), ('∞', 'angles'), ('1', 'sound')];
+  /// The sides of what you do, shown as cards in the about section.
+  static const facets = <Facet>[
+    Facet(
+      'Computer science',
+      'Studying the foundations: algorithms, systems and software.',
+      Icons.terminal_rounded,
+      Palette.blue,
+    ),
+    Facet(
+      'Machine learning',
+      "Where I'm headed: research into models that learn.",
+      Icons.hub_outlined,
+      Palette.violet,
+    ),
+    Facet(
+      'Music',
+      'Composing and recording for piano and orchestra.',
+      Icons.piano_outlined,
+      Palette.pink,
+    ),
+  ];
 
   static const email = 'hello@vlixl.com'; // TODO(vlixl): real contact address
 
@@ -53,17 +73,18 @@ abstract final class Content {
     _single('Eternal Twilight', 2026, [Palette.blue, Palette.violet], 178),
     _single('Revived by the Light', 2026, [Palette.violet, Palette.pink], 205),
     _single('Reverie', 2025, [Palette.amber, Palette.yellow], 185),
+    _single("Dawn's Ode", 2026, [Palette.sky, Palette.pink], 95),
+    _single('Grow Again', 2026, [_teal, _green], 103),
   ];
 
-  /// The track you're proudest of: shown on the landing screen and at the
-  /// top of the music section, and what "Listen now" plays.
+  /// The track you're proudest of: shown first in the music section, and
+  /// what the player starts with.
   static Release get featured =>
       releases.firstWhere((r) => r.title == 'Revived by the Light');
 
-  /// A fresh green next to yellow on the color wheel, for The Last Listener.
+  /// Extra colors next to the palette on the color wheel, for more distinct
+  /// cover gradients.
   static const _green = Color(0xFF3DBE5A);
-
-  /// A teal next to sky on the color wheel, so Echo gets its own gradient.
   static const _teal = Color(0xFF12B5A6);
 
   /// [colors]: two neighboring colors for the placeholder cover gradient.
@@ -86,19 +107,25 @@ abstract final class Content {
     ],
   );
 
-  // TODO(vlixl): real profile URLs.
+  // TODO(vlixl): real profile URLs (only GitHub is real so far).
   static const socials = <SocialLink>[
+    SocialLink(
+      'GitHub',
+      'https://github.com/vlixl',
+      Icons.code_rounded,
+      Palette.blue,
+    ),
+    SocialLink(
+      'LinkedIn',
+      'https://linkedin.com',
+      Icons.work_outline_rounded,
+      Palette.sky,
+    ),
     SocialLink(
       'Spotify',
       'https://open.spotify.com',
       Icons.graphic_eq,
-      Palette.blue,
-    ),
-    SocialLink(
-      'SoundCloud',
-      'https://soundcloud.com',
-      Icons.cloud_outlined,
-      Palette.orange,
+      Palette.violet,
     ),
     SocialLink(
       'YouTube',
@@ -110,36 +137,39 @@ abstract final class Content {
       'Instagram',
       'https://instagram.com',
       Icons.camera_alt_outlined,
-      Palette.violet,
-    ),
-    SocialLink(
-      'Bandcamp',
-      'https://bandcamp.com',
-      Icons.album_outlined,
-      Palette.sky,
+      Palette.orange,
     ),
   ];
 
-  /// The "other ideas" — spaces reserved on the site for what comes next.
-  static const lab = <LabIdea>[
-    LabIdea(
-      'Visuals',
-      'Generative artwork and videos made in the same '
-          'geometric language as the music.',
-      Icons.auto_awesome_mosaic_outlined,
-      Palette.sky,
+  /// Computer science and machine learning work. Projects without a [url]
+  /// show as "soon".
+  // TODO(vlixl): replace the two placeholder slots with real projects.
+  static const projects = <Project>[
+    Project(
+      title: 'vlixl.com',
+      text:
+          'This site: a portfolio built from scratch in Flutter, with its own '
+          'music player.',
+      icon: Icons.web_rounded,
+      color: Palette.blue,
+      tags: ['Flutter', 'Dart'],
+      url: 'https://github.com/vlixl/vlixl.com',
     ),
-    LabIdea(
-      'Live',
-      'Concerts, recitals and streams — dates will land here.',
-      Icons.podcasts,
-      Palette.pink,
+    Project(
+      title: 'Machine learning',
+      text:
+          "Models and experiments, with write-ups on what worked and what "
+          "didn't.",
+      icon: Icons.hub_outlined,
+      color: Palette.violet,
+      tags: ['ML'],
     ),
-    LabIdea(
-      'Store',
-      'Merch, prints and physical releases.',
-      Icons.shopping_bag_outlined,
-      Palette.amber,
+    Project(
+      title: 'Research',
+      text: 'Papers, notes and ideas on the way to becoming an ML scientist.',
+      icon: Icons.science_outlined,
+      color: Palette.orange,
+      tags: ['Research'],
     ),
   ];
 }

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/content.dart';
-import '../player/player_controller.dart';
 import '../theme/palette.dart';
 import '../theme/theme.dart';
 import '../widgets/brand.dart';
@@ -11,27 +10,23 @@ import '../widgets/geo_button.dart';
 import '../widgets/layout.dart';
 import '../widgets/reveal.dart';
 
-/// Landing screen: the piano photo fills the whole screen, with the intro text
-/// laid over it.
+/// Landing screen: introduces Valentin, with the portrait filling the right
+/// side on wide screens and the whole screen on narrow ones.
 class HeroSection extends StatelessWidget {
-  const HeroSection({super.key, required this.onExplore});
-  final VoidCallback onExplore;
+  const HeroSection({super.key, required this.onWork, required this.onMusic});
+  final VoidCallback onWork;
+  final VoidCallback onMusic;
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 900;
-    final featured = Content.featured;
-    final player = PlayerScope.of(context);
-    final playingFeatured = player.isCurrent(featured) && player.playing;
 
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Reveal(
-          child: Eyebrow('Featured · ${featured.title}', color: Palette.amber),
-        ),
+        Reveal(child: Eyebrow("Hi, I'm ${Content.name}", color: Palette.amber)),
         const SizedBox(height: 24),
         Reveal(
           delay: const Duration(milliseconds: 120),
@@ -42,14 +37,14 @@ class HeroSection extends StatelessWidget {
           delay: const Duration(milliseconds: 220),
           child: Text(
             Content.tagline,
-            style: AppText.heading(wide ? 34 : 26, color: Colors.white),
+            style: AppText.heading(wide ? 40 : 28, color: Colors.white),
           ),
         ),
         const SizedBox(height: 18),
         Reveal(
           delay: const Duration(milliseconds: 320),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
+            constraints: const BoxConstraints(maxWidth: 480),
             child: Text(
               Content.heroIntro,
               style: AppText.body(
@@ -67,20 +62,16 @@ class HeroSection extends StatelessWidget {
             runSpacing: 14,
             children: [
               GeoButton(
-                label: playingFeatured ? 'Pause' : 'Listen now',
-                icon: playingFeatured
-                    ? Icons.pause_rounded
-                    : Icons.play_arrow_rounded,
+                label: 'See my work',
+                icon: Icons.arrow_downward_rounded,
                 color: Palette.blue,
-                onTap: () => player.isCurrent(featured)
-                    ? player.toggle()
-                    : player.play(featured),
+                onTap: onWork,
               ),
               GeoButton(
-                label: 'Explore music',
+                label: 'Hear my music',
                 color: Palette.pink,
                 outlined: true,
-                onTap: onExplore,
+                onTap: onMusic,
               ),
             ],
           ),
@@ -88,63 +79,82 @@ class HeroSection extends StatelessWidget {
       ],
     );
 
+    final photo = Image.asset(
+      Content.heroPhoto,
+      fit: BoxFit.cover,
+      // Keep the face in view: it sits right of center, a little high.
+      alignment: wide ? const Alignment(0.2, 0.15) : const Alignment(0.4, -0.6),
+      semanticLabel: 'Portrait of ${Content.name}',
+    );
+
     final gutter = gutterFor(size.width);
     return SizedBox(
-      height: math.max(640, size.height),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(
-            color: Palette.ink,
-            child: Image.asset(
-              Content.heroPhoto,
-              fit: BoxFit.cover,
-              // Keep the keyboard in view as the screen narrows.
-              alignment: const Alignment(0.3, 0),
-              semanticLabel: 'A wooden upright piano behind leaves',
-            ),
-          ),
-          // Darken the side the text sits on so it stays readable.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: wide
-                  ? LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.75),
-                        Colors.black.withValues(alpha: 0.35),
-                        Colors.black.withValues(alpha: 0.05),
-                      ],
-                      stops: const [0, 0.5, 1],
-                    )
-                  : LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.85),
-                        Colors.black.withValues(alpha: 0.45),
-                        Colors.black.withValues(alpha: 0.2),
-                      ],
-                      stops: const [0, 0.55, 1],
-                    ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              gutter,
-              110, // clear the nav bar
-              gutter,
-              wide ? 0 : 56,
-            ),
-            child: ContentWidth(
-              child: Align(
-                alignment: wide ? Alignment.centerLeft : Alignment.bottomLeft,
-                child: text,
+      height: math.max(680, size.height),
+      child: ColoredBox(
+        color: Palette.ink,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (wide)
+              Positioned(
+                top: 0,
+                bottom: 0,
+                right: 0,
+                width: size.width * 0.6,
+                child: photo,
+              )
+            else
+              // On phones the photo fills the top part, so the text below
+              // doesn't cover the face.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: size.height * 0.6,
+                child: photo,
+              ),
+            // Blend the photo into the dark side the text sits on.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: wide
+                    ? LinearGradient(
+                        colors: [
+                          Palette.ink,
+                          Palette.ink,
+                          Palette.ink.withValues(alpha: 0.5),
+                          Palette.ink.withValues(alpha: 0),
+                        ],
+                        stops: const [0, 0.4, 0.58, 0.8],
+                      )
+                    : LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          Palette.ink,
+                          Palette.ink,
+                          Palette.ink.withValues(alpha: 0.5),
+                          Palette.ink.withValues(alpha: 0),
+                        ],
+                        stops: const [0, 0.45, 0.6, 0.8],
+                      ),
               ),
             ),
-          ),
-        ],
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                gutter,
+                110, // clear the nav bar
+                gutter,
+                wide ? 0 : 56,
+              ),
+              child: ContentWidth(
+                child: Align(
+                  alignment: wide ? Alignment.centerLeft : Alignment.bottomLeft,
+                  child: text,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

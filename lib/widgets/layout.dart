@@ -10,6 +10,9 @@ const maxContentWidth = 1200.0;
 /// Side padding for a screen of width [w].
 double gutterFor(double w) => w < 600 ? 20 : (w < 1000 ? 40 : 64);
 
+/// Size of a section's big title on a screen of width [w].
+double sectionTitleSize(double w) => w < 600 ? 48 : (w < 1000 ? 68 : 88);
+
 /// Centers [child] and caps its width at [maxContentWidth].
 class ContentWidth extends StatelessWidget {
   const ContentWidth({super.key, required this.child});
@@ -51,12 +54,16 @@ class SectionHeader extends StatelessWidget {
     required this.title,
     this.color = Palette.pink,
     this.intro,
+    this.onDark = false,
   });
 
   final String eyebrow;
   final String title;
   final Color color;
   final String? intro;
+
+  /// White text, for headers laid over a photo or dark background.
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +73,26 @@ class SectionHeader extends StatelessWidget {
       children: [
         Eyebrow(eyebrow, color: color),
         const SizedBox(height: 18),
-        Text(title, style: AppText.display(w < 600 ? 40 : 60)),
+        Text(
+          title,
+          style: AppText.display(
+            sectionTitleSize(w),
+            color: onDark ? Colors.white : Palette.ink,
+          ),
+        ),
         if (intro != null) ...[
           const SizedBox(height: 18),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: Text(intro!, style: AppText.body(17)),
+            child: Text(
+              intro!,
+              style: AppText.body(
+                17,
+                color: onDark
+                    ? Colors.white.withValues(alpha: 0.85)
+                    : Palette.inkSoft,
+              ),
+            ),
           ),
         ],
       ],

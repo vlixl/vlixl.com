@@ -34,7 +34,7 @@ class FeaturedSection extends StatelessWidget {
         children: [
           Eyebrow('Featured ${r.type} · ${r.year}', color: r.color),
           const SizedBox(height: 16),
-          Text(r.title, style: AppText.display(wide ? 72 : 48)),
+          Text(r.title, style: AppText.display(wide ? 80 : 52)),
           if (r.blurb.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(r.blurb, style: AppText.body(17)),

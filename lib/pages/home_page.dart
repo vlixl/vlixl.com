@@ -3,10 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../player/player_bar.dart';
 import '../sections/about.dart';
 import '../sections/contact.dart';
-import '../sections/discography.dart';
-import '../sections/featured.dart';
 import '../sections/hero.dart';
-import '../sections/lab.dart';
+import '../sections/music.dart';
+import '../sections/work.dart';
 import '../theme/palette.dart';
 import '../widgets/backdrop.dart';
 import '../widgets/nav_bar.dart';
@@ -27,18 +26,21 @@ class _HomePageState extends State<HomePage> {
 
   /// Nav links, in page order, each paired with the section it points to.
   late final _sections = <(NavItem, Widget)>[
-    (NavItem('Music', Palette.blue), const FeaturedSection()),
-    (NavItem('Releases', Palette.sky), const DiscographySection()),
     (NavItem('About', Palette.violet), const AboutSection()),
-    (NavItem('Next', Palette.orange), const LabSection()),
-    (NavItem('Contact', Palette.pink), const ContactSection()),
+    (NavItem('Work', Palette.blue), const WorkSection()),
+    (NavItem('Music', Palette.pink), const MusicSection()),
+    (NavItem('Contact', Palette.orange), const ContactSection()),
   ];
 
+  /// Height of the frosted nav bar, so a section's top isn't hidden under it.
+  static const _navHeight = 64.0;
+
   void _goTo(NavItem item) {
-    final ctx = item.key.currentContext;
-    if (ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
+    final box = item.key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !_scroll.hasClients) return;
+    final top = box.localToGlobal(Offset.zero).dy + _scroll.offset;
+    _scroll.animateTo(
+      (top - _navHeight).clamp(0, _scroll.position.maxScrollExtent),
       duration: _scrollTime,
       curve: Curves.easeInOutCubic,
     );
@@ -63,7 +65,10 @@ class _HomePageState extends State<HomePage> {
             controller: _scroll,
             child: Column(
               children: [
-                HeroSection(onExplore: () => _goTo(_sections.first.$1)),
+                HeroSection(
+                  onWork: () => _goTo(_sections[1].$1),
+                  onMusic: () => _goTo(_sections[2].$1),
+                ),
                 for (final (item, section) in _sections)
                   KeyedSubtree(key: item.key, child: section),
               ],

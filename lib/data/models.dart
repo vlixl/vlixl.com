@@ -47,10 +47,32 @@ class SocialLink {
   final Color color;
 }
 
-class LabIdea {
-  const LabIdea(this.title, this.text, this.icon, this.color);
+/// One side of what you do, for the about section.
+class Facet {
+  const Facet(this.title, this.text, this.icon, this.color);
   final String title;
   final String text;
   final IconData icon;
   final Color color;
+}
+
+/// A piece of computer science or machine learning work.
+class Project {
+  const Project({
+    required this.title,
+    required this.text,
+    required this.icon,
+    required this.color,
+    this.tags = const [],
+    this.url,
+  });
+
+  final String title;
+  final String text;
+  final IconData icon;
+  final Color color;
+  final List<String> tags;
+
+  /// Where the project lives (repo, paper, demo). Null shows it as "soon".
+  final String? url;
 }
