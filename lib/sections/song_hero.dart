@@ -15,7 +15,7 @@ import '../widgets/layout.dart';
 import '../widgets/reveal.dart';
 import '../widgets/share.dart';
 
-/// A song, big: its cover on one side; title, player, buttons and details
+/// A song, big: its cover on one side; title, player, Share and details
 /// on the other. The top of each song's page, and the featured track on the
 /// music page.
 class SongHero extends StatelessWidget {
@@ -96,9 +96,7 @@ class _Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    final p = PlayerScope.of(context);
     final r = release;
-    final playing = p.isPlaying(r);
     final length = formatDuration(r.duration);
     final eyebrow = '${featured ? 'Featured ' : ''}${r.type} · ${r.year}';
 
@@ -138,50 +136,57 @@ class _Details extends StatelessWidget {
         ),
         const SizedBox(height: 28),
         _PlayerStrip(release: r),
-        const SizedBox(height: 24),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            GeoButton(
-              label: playing ? 'Pause' : 'Play',
-              icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-              color: Palette.ink,
-              onTap: () => p.play(r),
-            ),
-            CopyAction(
-              action: () =>
-                  shareOrCopy(siteUrl(Routes.song(r.slug)), title: r.title),
-              builder: (context, done, onTap) => GeoButton(
-                label: done ? 'Link copied' : 'Share',
-                icon: done ? Icons.check_rounded : Icons.ios_share_rounded,
-                color: Palette.ink,
-                outlined: true,
-                onTap: onTap,
+        const SizedBox(height: 28),
+        // The song's details on the left, Share (and on the music page, a
+        // link to the song's page) on the right; they stack when narrow.
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 32,
+            runSpacing: 24,
+            children: [
+              Wrap(
+                spacing: 48,
+                runSpacing: 16,
+                children: [
+                  _Fact('Released', '${r.year}'),
+                  _Fact('Length', length),
+                  if (r.instruments.isNotEmpty) _Fact('For', r.instruments),
+                ],
               ),
-            ),
-            if (onOpenPage != null)
-              Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: ArrowLink(
-                  label: 'Song page',
-                  color: Palette.ink,
-                  hoverColor: Palette.pink,
-                  onTap: onOpenPage!,
-                ),
+              Wrap(
+                spacing: 24,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  CopyAction(
+                    action: () => shareOrCopy(
+                      siteUrl(Routes.song(r.slug)),
+                      title: r.title,
+                    ),
+                    builder: (context, done, onTap) => GeoButton(
+                      label: done ? 'Link copied' : 'Share',
+                      icon: done
+                          ? Icons.check_rounded
+                          : Icons.ios_share_rounded,
+                      color: Palette.ink,
+                      outlined: true,
+                      onTap: onTap,
+                    ),
+                  ),
+                  if (onOpenPage != null)
+                    ArrowLink(
+                      label: 'Song page',
+                      color: Palette.ink,
+                      hoverColor: Palette.pink,
+                      onTap: onOpenPage!,
+                    ),
+                ],
               ),
-          ],
-        ),
-        const SizedBox(height: 36),
-        Wrap(
-          spacing: 48,
-          runSpacing: 16,
-          children: [
-            _Fact('Released', '${r.year}'),
-            _Fact('Length', length),
-            if (r.instruments.isNotEmpty) _Fact('For', r.instruments),
-          ],
+            ],
+          ),
         ),
         if (r.links.isNotEmpty) ...[
           const SizedBox(height: 28),

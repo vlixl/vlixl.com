@@ -5,9 +5,9 @@
   "compatibility_date": "2026-12-03",
   "assets": {
     "directory": "./build/web",
-    // An address with no file behind it, like /writing or /music/echo, gets
-    // index.html, and the app shows the right page. Missing files that
-    // aren't pages (an image, a script) still get a 404.
+    // Any address with no file behind it, like /writing or /music/echo,
+    // gets index.html, and the app shows the right page. (So does a missing
+    // image or a mistyped address: the app shows its home page for those.)
     "not_found_handling": "single-page-application"
   }
 }
