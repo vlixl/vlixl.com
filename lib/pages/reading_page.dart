@@ -25,7 +25,7 @@ class ReadingPage extends StatelessWidget {
   Widget build(BuildContext context) => PageShell(
     page: SitePage.reading,
     backdrop: false,
-    build: (shell) => [
+    build: (_) => [
       Section(
         child: Center(
           child: ConstrainedBox(
@@ -37,11 +37,13 @@ class ReadingPage extends StatelessWidget {
                 if (works == null) return const SizedBox(height: 400);
                 final work = works.where((w) => w.slug == slug).firstOrNull;
                 if (work == null) {
-                  return _Missing(onBack: () => shell.open(Routes.writing));
+                  return _Missing(
+                    onBack: () => Routes.open(context, Routes.writing),
+                  );
                 }
                 return _Work(
                   work: work,
-                  onBack: () => shell.open(Routes.writing),
+                  onBack: () => Routes.open(context, Routes.writing),
                 );
               },
             ),

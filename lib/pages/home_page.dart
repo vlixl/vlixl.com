@@ -18,14 +18,14 @@ class HomePage extends StatelessWidget {
     build: (shell) => [
       HeroSection(
         onWork: () => shell.scrollTo(Nav.work),
-        onMusic: () => shell.open(Routes.music),
+        onMusic: () => Routes.open(context, Routes.music),
       ),
       KeyedSubtree(key: shell.keyFor(Nav.about), child: const AboutSection()),
       KeyedSubtree(key: shell.keyFor(Nav.work), child: const WorkSection()),
       MoreSection(
-        onMusic: () => shell.open(Routes.music),
-        onWriting: () => shell.open(Routes.writing),
-        onRead: (slug) => shell.open(Routes.work(slug)),
+        onMusic: () => Routes.open(context, Routes.music),
+        onWriting: () => Routes.open(context, Routes.writing),
+        onRead: (slug) => Routes.open(context, Routes.work(slug)),
       ),
     ],
   );

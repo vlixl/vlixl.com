@@ -27,8 +27,8 @@ class SongPage extends StatelessWidget {
       page: SitePage.song,
       // The page draws its own shapes, tinted in the song's colors.
       backdrop: false,
-      build: (shell) => release == null
-          ? [_Missing(onBack: () => shell.open(Routes.music))]
+      build: (_) => release == null
+          ? [_Missing(onBack: () => Routes.open(context, Routes.music))]
           : [
               Stack(
                 children: [
@@ -41,7 +41,7 @@ class SongPage extends StatelessWidget {
                     children: [
                       SongHero(
                         release: release,
-                        onBack: () => shell.open(Routes.music),
+                        onBack: () => Routes.open(context, Routes.music),
                         padding: const EdgeInsets.only(top: 120, bottom: 96),
                       ),
                       _About(release: release),
@@ -51,8 +51,8 @@ class SongPage extends StatelessWidget {
               ),
               _MoreMusic(
                 after: release,
-                onOpen: (r) => shell.open(Routes.song(r.slug)),
-                onAll: () => shell.open(Routes.music),
+                onOpen: (r) => Routes.open(context, Routes.song(r.slug)),
+                onAll: () => Routes.open(context, Routes.music),
               ),
             ],
     );

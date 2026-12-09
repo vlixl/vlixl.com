@@ -151,9 +151,6 @@ class PageShellState extends State<PageShell> {
     Navigator.popUntil(context, (r) => r.isFirst);
   }
 
-  /// Opens one of the other pages, on top of the home page.
-  void open(String route) => Routes.open(context, route);
-
   void _onNav(Nav nav) {
     switch (nav) {
       case Nav.contact:
@@ -166,7 +163,10 @@ class PageShellState extends State<PageShell> {
         if (nav == _pageNav && !subpage) {
           scrollToTop();
         } else {
-          open(nav == Nav.music ? Routes.music : Routes.writing);
+          Routes.open(
+            context,
+            nav == Nav.music ? Routes.music : Routes.writing,
+          );
         }
     }
   }

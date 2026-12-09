@@ -33,6 +33,17 @@
   <meta property="og:image:alt" content="vlixl: Valentin Avren, with the vlixl logo">
   <meta name="twitter:card" content="summary_large_image">
 
+  <!-- Tells Google the site's name, so search results say "vlixl". -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "vlixl",
+    "alternateName": ["vlixl.com", "Valentin Avren"],
+    "url": "https://vlixl.com/"
+  }
+  </script>
+
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
     screen that the device obstructs, such as a display cutout, the rounded
@@ -54,6 +65,8 @@
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
   <link rel="icon" type="image/png" href="favicon.png"/>
+  <!-- Google only shows favicons whose size is a multiple of 48px. -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/Icon-192.png"/>
   <meta name="theme-color" content="#ffffff">
 
   <title>vlixl — Valentin Avren</title>
